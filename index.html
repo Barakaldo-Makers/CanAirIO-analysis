@@ -229,6 +229,41 @@
     75% {opacity:1}
     100%{opacity:0;   margin-left:26px}
   }
+  /* rosas de contaminación y de vientos (tarjeta de zona) */
+  .rosas{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}
+  .rosas>summary{cursor:pointer;font-size:.8rem;color:var(--muted);user-select:none;
+    padding:4px 0;display:flex;align-items:center;gap:8px;list-style:none}
+  .rosas>summary::-webkit-details-marker{display:none}
+  .rosas>summary:hover{color:var(--accent)}
+  .rosas>summary .rosa{flex:none}
+  .rosas-body{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:6px}
+  .rosas-sel{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  .rosas-sel button,.rosactl button{font-family:"JetBrains Mono",monospace;font-size:.72rem;
+    border:1px solid var(--line);background:var(--panel);color:var(--muted);
+    padding:3px 10px;border-radius:999px;cursor:pointer}
+  .rosas-sel button:hover,.rosactl button:hover{color:var(--accent);border-color:var(--accent)}
+  .rosas-sel button.active,.rosactl button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .rosa{display:block;max-width:100%;height:auto}
+  .rosa-ley{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.7rem;color:var(--muted);justify-content:center}
+  .rosa-ley span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+  .rosa-ley i{width:10px;height:10px;border-radius:2px;display:inline-block;flex:none}
+  .rosa-ley i.calma{background:#fff;border:1px solid #9fb0b8;border-radius:50%}
+  .rosa-res{font-size:.8rem;text-align:center;max-width:46ch}
+  .rosa-cap{font-size:.7rem;color:var(--muted);line-height:1.45;max-width:52ch;text-align:center}
+  /* rosas sobre el mapa: no tapan los clics a los sensores, pero cada pétalo
+     enseña su porcentaje al pasar el ratón */
+  .rosa-map{pointer-events:none}
+  .rosa-map path,.rosa-map .calma{pointer-events:visiblePainted}
+  .rosactl{background:var(--panel);padding:8px 10px;border-radius:10px;
+    border:1px solid var(--line);box-shadow:var(--shadow);font-size:.72rem;max-width:230px}
+  .rosactl b{display:block;font-weight:600;margin-bottom:5px}
+  .rosactl .fila{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+  .rosactl button{font-size:.66rem;padding:2px 8px}
+  .rosactl .rosa-ley{justify-content:flex-start;gap:2px 9px;font-size:.64rem}
+  .rosactl .aviso{font-size:.64rem;color:var(--muted);margin-top:4px}
+  .rosactl:empty{display:none}
+  @media(max-width:640px){.rosactl .rosa-ley,.rosactl .aviso{display:none}
+    .rosactl{padding:6px 8px}.rosactl b{display:none}.rosactl .fila{margin-bottom:3px}}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 </head>
@@ -609,6 +644,7 @@ function renderState(s){
         return parts.length?`<div class="note meteo">${parts.join(' · ')}</div>`:"";
       })()}
       ${z.rose_note?`<div class="note">🧭 ${z.rose_note}</div>`:""}
+      ${rosaBloque(z)}
       ${z.peer_notes?`<div class="alerts">⚠ Consenso entre sensores: ${z.peer_notes}</div>`:""}
       ${(()=>{
         const ep = z.episodes;
@@ -1034,6 +1070,226 @@ document.getElementById("dlJson").addEventListener("click", ()=>{
     count:(SENSORS||[]).length, ranges:RANGES, sensors:SENSORS}, null, 1), "application/json");
 });
 
+// ── ROSAS DE CONTAMINACIÓN Y DE VIENTOS ────────────────────────────────────
+// Las de las plataformas de redes de calidad del aire (openair: pollutionRose
+// y windRose). El backend publica z.rosas con, por ventana (7d, 30d) y por
+// rosa (pm25, pm10, viento): horas, calma_pct y pct[16 sectores][tramos], en
+// % del total de horas, calma incluida. Cada pétalo es el % de horas con
+// viento DE ese rumbo, apilado por tramos: del ICA para PM, Beaufort para el
+// viento. La calma va en el círculo central.
+const ROSA16_JS = ["N","NNE","NE","ENE","E","ESE","SE","SSE",
+                   "S","SSO","SO","OSO","O","ONO","NO","NNO"];
+// Colores oficiales del ICA (MITECO)
+const ICA_COL = ["rgb(56,162,206)","rgb(50,161,94)","rgb(241,229,73)",
+                 "rgb(200,52,65)","rgb(110,22,29)","rgb(162,91,164)"];
+const ICA_TXT = ["Buena","Razonablemente buena","Regular","Desfavorable",
+                 "Muy desfavorable","Extremadamente desfavorable"];
+// Beaufort: secuencial en azules, de ventolina a fresco o más
+const BFT_COL = ["#c6dbef","#9ecae1","#6baed6","#4292c6","#2171b5","#08306b"];
+const BFT_TXT = {ventolina:"Ventolina", flojito:"Flojito", flojo:"Flojo",
+                 bonancible:"Bonancible", fresquito:"Fresquito", fresco_o_mas:"Fresco o más"};
+const ROSA_MET = {pm25:"PM2.5", pm10:"PM10", viento:"Viento"};
+const ROSA_SEL = {};                         // por zona: {met, win, open}
+const ROSA_MAPA = {met:"pm25", win:"7d"};    // rosa que se pinta en el mapa
+
+const fmtP = v => (Math.round(v*10)/10).toLocaleString("es-ES");
+const fmtN1 = v => Number(v).toLocaleString("es-ES");
+const winTxt = k => k.replace(/^(\d+)d$/, "$1 días").replace(/^(\d+)h$/, "$1 h");
+const winOrden = k => parseInt(k,10) * (k.endsWith("d") ? 24 : 1);
+
+function rosaNombres(ro, met){
+  if(met==="viento")
+    return (ro.beaufort||[]).map(b=>BFT_TXT[b.nombre]||b.nombre);
+  return ICA_TXT;
+}
+function rosaRangos(ro, met){
+  if(met==="viento")
+    return (ro.beaufort||[]).map(b=> b.hasta==null ? `> ${fmtN1(b.desde)} m/s`
+                                                   : `${fmtN1(b.desde)}–${fmtN1(b.hasta)} m/s`);
+  const lim = ((ro.ica||{}).limites||{})[met] || [];
+  return lim.map((l,i)=> i===0 ? `≤ ${l} µg/m³` : `${lim[i-1]}–${l} µg/m³`);
+}
+function rosaLeyenda(ro, met){
+  const cols = met==="viento" ? BFT_COL : ICA_COL;
+  const nom = rosaNombres(ro, met), rng = rosaRangos(ro, met);
+  return `<div class="rosa-ley">` + nom.map((n,i)=>
+      `<span title="${rng[i]||""}"><i style="background:${cols[i]}"></i>${n}</span>`).join("")
+    + `<span title="viento por debajo de ${fmtN1(ro.calma_ms??0.5)} m/s"><i class="calma"></i>calma</span></div>`;
+}
+
+// Escala radial "redonda": como mucho 4 anillos
+function rosaEscala(maxT){
+  for(const p of [0.5,1,2,2.5,5,10,20,25,50]){
+    const n = Math.ceil(maxT/p - 1e-9);
+    if(n <= 4) return {paso:p, max:Math.max(1,n)*p};
+  }
+  return {paso:25, max:100};
+}
+function _pol(cx, cy, r, deg){
+  const a = deg*Math.PI/180;
+  return [cx + r*Math.sin(a), cy - r*Math.cos(a)];
+}
+function _cuña(cx, cy, r1, r2, a1, a2){
+  const p = (r,a)=> _pol(cx,cy,r,a).map(v=>v.toFixed(2)).join(" ");
+  const f = v => v.toFixed(2);
+  return `M${p(r1,a1)}L${p(r2,a1)}A${f(r2)} ${f(r2)} 0 0 1 ${p(r2,a2)}`
+       + `L${p(r1,a2)}A${f(r1)} ${f(r1)} 0 0 0 ${p(r1,a1)}Z`;
+}
+
+// Dibuja UNA rosa (r = ventana[met]) como SVG. o.size en px; o.mini para el
+// icono del desplegable; o.mapa para la capa del mapa (sin rótulos, con un
+// velo blanco para que se lea sobre el callejero).
+function rosaSVG(ro, r, met, o){
+  o = o || {};
+  const S = o.size || 240, mini = !!o.mini, mapa = !!o.mapa;
+  const rotulos = !mini && !mapa;
+  const cols = met==="viento" ? BFT_COL : ICA_COL;
+  const nom = rosaNombres(ro, met);
+  const pad = rotulos ? 20 : 1.5;
+  const cx = S/2, cy = S/2, R = S/2 - pad;
+  const r0 = R * (mini ? 0.14 : mapa ? 0.15 : 0.18);
+  const tot = r.pct.map(f=>f.reduce((a,b)=>a+b,0));
+  const esc = rosaEscala(Math.max(0.01, ...tot));
+  const rad = c => r0 + (R - r0) * Math.min(c, esc.max) / esc.max;
+  const half = 22.5 * 0.43;                 // hueco entre pétalos
+  const halo = `paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round"`;
+  let g = "";
+  if(mapa) g += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#fff" fill-opacity=".45" stroke="#5a6b73" stroke-opacity=".35"/>`;
+  if(!mini){
+    for(let k=1; k*esc.paso <= esc.max + 1e-9; k++)
+      g += `<circle cx="${cx}" cy="${cy}" r="${rad(k*esc.paso).toFixed(2)}" fill="none" stroke="#9fb0b8" stroke-opacity="${mapa?.5:.7}" stroke-width=".7" stroke-dasharray="2 3"/>`;
+    for(let a=0; a<360; a+=45){
+      const [x1,y1] = _pol(cx,cy,r0,a), [x2,y2] = _pol(cx,cy,R,a);
+      g += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#9fb0b8" stroke-opacity="${mapa?.35:.5}" stroke-width=".6"/>`;
+    }
+  }
+  r.pct.forEach((fila, s)=>{
+    let cum = 0;
+    const a = s * 22.5;
+    fila.forEach((v, c)=>{
+      if(!(v > 0)) return;
+      const r1 = rad(cum), r2 = rad(cum + v);
+      cum += v;
+      g += `<path d="${_cuña(cx,cy,r1,r2,a-half,a+half)}" fill="${cols[c]}" stroke="#fff" stroke-width="${mini?.3:.7}">`
+         + `<title>${ROSA16_JS[s]} · ${fmtP(tot[s])} % de las horas\n${nom[c]}: ${fmtP(v)} %</title></path>`;
+    });
+  });
+  // calma: en PM, con su reparto por categoría en el tooltip
+  let desg = "";
+  if(met!=="viento" && r.calma_pct_por_tramo)
+    desg = r.calma_pct_por_tramo.map((v,i)=> v>0 ? `\n${nom[i]}: ${fmtP(v)} %` : "").join("");
+  g += `<circle class="calma" cx="${cx}" cy="${cy}" r="${r0.toFixed(2)}" fill="#fff" stroke="#9fb0b8" stroke-width=".8">`
+     + `<title>Calma (viento por debajo de ${fmtN1(ro.calma_ms??0.5)} m/s): ${fmtP(r.calma_pct)} % de las horas${desg}</title></circle>`;
+  if(rotulos){
+    g += `<text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="9" fill="#5a6b73" pointer-events="none">calma</text>`
+       + `<text x="${cx}" y="${cy+9}" text-anchor="middle" font-size="10" font-weight="700" fill="#16242b" pointer-events="none">${fmtP(r.calma_pct)} %</text>`;
+    // los porcentajes de los anillos, en el hueco entre los dos rumbos
+    // vecinos con menos horas, para que no los tape ningún pétalo
+    let hueco = 4, menos = Infinity;
+    for(let i=0; i<16; i++){
+      const t = tot[i] + tot[(i+1)%16];
+      if(t < menos - 1e-9){ menos = t; hueco = i; }
+    }
+    const aLbl = hueco*22.5 + 11.25;
+    const anc = (aLbl > 10 && aLbl < 170) ? "start" : (aLbl > 190 && aLbl < 350) ? "end" : "middle";
+    for(let k=1; k*esc.paso <= esc.max + 1e-9; k++){
+      const [x,y] = _pol(cx,cy,rad(k*esc.paso),aLbl);
+      g += `<text x="${x.toFixed(1)}" y="${(y+3).toFixed(1)}" text-anchor="${anc}" font-size="8.5" fill="#5a6b73" ${halo} pointer-events="none">${fmtN1(k*esc.paso)} %</text>`;
+    }
+    [["N",0],["E",90],["S",180],["O",270]].forEach(([t,a])=>{
+      const [x,y] = _pol(cx,cy,R+11,a);
+      g += `<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#16242b" pointer-events="none">${t}</text>`;
+    });
+  } else if(mapa && S >= 100){
+    g += `<text x="${cx}" y="${cy+3.5}" text-anchor="middle" font-size="9" font-weight="700" fill="#16242b" pointer-events="none">${Math.round(r.calma_pct)}%</text>`;
+    const [x,y] = _pol(cx,cy,R-7,0);
+    g += `<text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#16242b" ${halo} pointer-events="none">N</text>`;
+  }
+  const alt = `Rosa de ${met==="viento"?"vientos":"contaminación "+ROSA_MET[met]}: % de horas por rumbo; calma ${fmtP(r.calma_pct)} %`;
+  return `<svg class="rosa" viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" role="img" aria-label="${alt}">${g}</svg>`;
+}
+
+// Una frase con lo que dice la rosa
+function rosaResumen(r, met){
+  const tot = r.pct.map(f=>f.reduce((a,b)=>a+b,0));
+  let iMax = 0; tot.forEach((t,i)=>{ if(t > tot[iMax]) iMax = i; });
+  if(met==="viento")
+    return `Viento más frecuente del <b>${ROSA16_JS[iMax]}</b> (${fmtP(tot[iMax])} % de las horas) · calma ${fmtP(r.calma_pct)} % · ${r.horas} h`;
+  const malo = r.pct.map(f=>f.slice(2).reduce((a,b)=>a+b,0));
+  const maloCalma = (r.calma_pct_por_tramo||[]).slice(2).reduce((a,b)=>a+b,0);
+  const totMalo = malo.reduce((a,b)=>a+b,0) + maloCalma;
+  let s;
+  if(totMalo < 0.05){
+    s = `Todas las horas en «buena» o «razonablemente buena»`;
+  } else {
+    let j = 0; malo.forEach((t,i)=>{ if(t > malo[j]) j = i; });
+    s = `Horas en «regular» o peor: <b>${fmtP(totMalo)} %</b>`;
+    s += malo[j] >= maloCalma
+      ? `; el rumbo que más aporta: <b>${ROSA16_JS[j]}</b> (${fmtP(malo[j])} %)`
+      : `; lo que más aporta: <b>la calma</b> (${fmtP(maloCalma)} %)`;
+  }
+  s += ` · ${r.horas} h con dato`;
+  if(r.horas_fuera_de_escala)
+    s += ` · ${r.horas_fuera_de_escala} h por encima de la escala del ICA, no se pintan`;
+  return s;
+}
+
+// Bloque de la tarjeta de zona
+function rosaBloque(z){
+  const ro = z.rosas;
+  if(!ro || !ro.ventanas) return "";
+  const wins = Object.keys(ro.ventanas).sort((a,b)=>winOrden(a)-winOrden(b));
+  if(!wins.length) return "";
+  const sel = ROSA_SEL[z.geo3] || (ROSA_SEL[z.geo3] = {met:"pm25", win:wins[0], open:false});
+  if(!ro.ventanas[sel.win]) sel.win = wins[0];
+  const v = ro.ventanas[sel.win];
+  const mets = ["pm25","pm10","viento"].filter(m=>v[m]);
+  if(!mets.length) return "";
+  if(!v[sel.met]) sel.met = mets[0];
+  const r = v[sel.met];
+  const boton = (k, val, txt, on)=>
+    `<button type="button" data-rosa="${k}" data-v="${val}" class="${on?"active":""}">${txt}</button>`;
+  const cap = sel.met==="viento"
+    ? `Cada pétalo es el % de horas con viento de ese rumbo (de dónde viene), apilado por fuerza del viento (escala Beaufort).`
+    : `Cada pétalo es el % de horas con viento de ese rumbo (de dónde viene), coloreado por la categoría del ICA del ${ROSA_MET[sel.met]} que midieron los sensores en esa hora. Valores horarios sin corregir: el ICA oficial usa medias de 24 h, así que esto no es el ICA oficial.`;
+  const hasta = ro.hasta ? ` Hasta ${fmtTime(ro.hasta)}.` : "";
+  const teaser = rosaSVG(ro, r, sel.met, {size:34, mini:true});
+  return `<details class="rosas" data-geo="${z.geo3}"${sel.open?" open":""}>
+      <summary>${teaser}<span>Rosas de contaminación y de vientos</span></summary>
+      <div class="rosas-body">
+        <div class="rosas-sel">${mets.map(m=>boton("met", m, ROSA_MET[m], m===sel.met)).join("")}</div>
+        <div class="rosas-sel">${wins.map(w=>boton("win", w, winTxt(w), w===sel.win)).join("")}</div>
+        ${rosaSVG(ro, r, sel.met, {size:260})}
+        ${rosaLeyenda(ro, sel.met)}
+        <div class="rosa-res">${rosaResumen(r, sel.met)}</div>
+        <div class="rosa-cap">${cap} Viento del modelo Open-Meteo a 10 m en el punto de los sensores; calma por debajo de ${fmtN1(ro.calma_ms??0.5)} m/s.${hasta}</div>
+      </div>
+    </details>`;
+}
+
+// Los botones y el desplegable sobreviven al refresco de cada 5 minutos:
+// la elección se guarda por zona en ROSA_SEL.
+(function(){
+  const host = document.getElementById("zones");
+  host.addEventListener("click", e=>{
+    const b = e.target.closest("button[data-rosa]");
+    if(!b) return;
+    const det = b.closest("details.rosas");
+    const z = ((STATE||{}).zones||[]).find(x=>x.geo3===det.dataset.geo);
+    if(!z) return;
+    ROSA_SEL[z.geo3][b.dataset.rosa] = b.dataset.v;
+    ROSA_SEL[z.geo3].open = true;
+    det.outerHTML = rosaBloque(z);
+  });
+  // 'toggle' no burbujea: se escucha en captura
+  host.addEventListener("toggle", e=>{
+    const det = e.target;
+    if(!det.matches || !det.matches("details.rosas")) return;
+    const s = ROSA_SEL[det.dataset.geo];
+    if(s) s.open = det.open;
+  }, true);
+})();
+
 // ── MAPA LEAFLET ────────────────────────────────────────────────────────────
 // Carga Leaflet dinámicamente para no bloquear el resto de la página
 const _L = document.createElement("script");
@@ -1056,7 +1312,70 @@ function geohashCenter(gh){
   return [(lat[0]+lat[1])/2, (lon[0]+lon[1])/2];
 }
 
-let _map = null;
+let _map = null, _mapEncuadrado = false, _rosaCapa = null, _rosaCtl = null;
+
+// Control del mapa para elegir qué rosa se pinta en cada zona
+function rosaControlHTML(){
+  const b = (k, v, t)=>
+    `<button type="button" data-k="${k}" data-v="${v}" class="${ROSA_MAPA[k]===v?"active":""}">${t}</button>`;
+  const ro = ((STATE||{}).zones||[]).map(z=>z.rosas).find(x=>x && x.ventanas);
+  if(!ro) return "";               // sin rosas publicadas: control oculto
+  const wins = Object.keys(ro.ventanas).sort((a,b)=>winOrden(a)-winOrden(b));
+  let h = `<b>Rosa en el mapa</b>`
+    + `<div class="fila">${b("met","pm25","PM2.5")}${b("met","pm10","PM10")}${b("met","viento","Viento")}`
+    + `<button type="button" data-k="met" data-v="no" title="Ocultar las rosas" class="${ROSA_MAPA.met==="no"?"active":""}">✕</button></div>`;
+  if(ROSA_MAPA.met !== "no"){
+    h += `<div class="fila">${wins.map(w=>b("win",w,w.replace(/^(\d+)d$/,"$1 d"))).join("")}</div>`;
+    h += rosaLeyenda(ro, ROSA_MAPA.met);
+    h += `<div class="aviso">% de horas con viento de cada rumbo. Detalle en la tarjeta de la zona.</div>`;
+  }
+  return h;
+}
+function rosaControl(){
+  const Ctl = L.Control.extend({
+    options:{position:"topright"},
+    onAdd(){
+      const d = L.DomUtil.create("div", "rosactl");
+      L.DomEvent.disableClickPropagation(d);
+      L.DomEvent.disableScrollPropagation(d);
+      d.addEventListener("click", e=>{
+        const btn = e.target.closest("button[data-k]");
+        if(!btn) return;
+        ROSA_MAPA[btn.dataset.k] = btn.dataset.v;
+        d.innerHTML = rosaControlHTML();
+        dibujaRosasMapa();
+      });
+      d.innerHTML = rosaControlHTML();
+      return d;
+    }
+  });
+  _rosaCtl = new Ctl().addTo(_map);
+}
+// Rosas en el punto de los sensores de cada zona, como las de D-Nota sobre
+// la estación. Tamaño según zoom: a escala mundial, un icono; de cerca, la rosa.
+function dibujaRosasMapa(){
+  if(!_map || !window.L) return;
+  if(_rosaCapa){ _rosaCapa.remove(); _rosaCapa = null; }
+  if(_rosaCtl) _rosaCtl.getContainer().innerHTML = rosaControlHTML();
+  if(ROSA_MAPA.met === "no" || !STATE) return;
+  const zoom = _map.getZoom();
+  const S = zoom <= 4 ? 64 : zoom <= 7 ? 110 : 170;
+  _rosaCapa = L.layerGroup();
+  (STATE.zones||[]).forEach(z=>{
+    const ro = z.rosas;
+    if(!ro || !ro.ventanas || !ro.punto) return;
+    const v = ro.ventanas[ROSA_MAPA.win]
+           || ro.ventanas[Object.keys(ro.ventanas).sort((a,b)=>winOrden(a)-winOrden(b))[0]];
+    const r = v && v[ROSA_MAPA.met];
+    if(!r) return;
+    const icon = L.divIcon({className:"rosa-map",
+      html: rosaSVG(ro, r, ROSA_MAPA.met, {size:S, mapa:true}),
+      iconSize:[S,S], iconAnchor:[S/2,S/2]});
+    L.marker([ro.punto.lat, ro.punto.lon],
+             {icon, pane:"rosas", interactive:false, keyboard:false}).addTo(_rosaCapa);
+  });
+  _rosaCapa.addTo(_map);
+}
 
 function renderMap(s){
   if(!window.L) return;
@@ -1078,6 +1397,11 @@ function renderMap(s){
       attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       maxZoom:18
     }).addTo(_map);
+    // las rosas van por debajo de los círculos de los sensores (overlayPane
+    // está en 400), para que el clic siga abriendo la ficha del sensor
+    _map.createPane("rosas").style.zIndex = 350;
+    rosaControl();
+    _map.on("zoomend", dibujaRosasMapa);
   } else {
     _map.eachLayer(l=>{ if(!(l instanceof L.TileLayer)) _map.removeLayer(l); });
   }
@@ -1183,11 +1507,18 @@ function renderMap(s){
     marker.on("click", ()=>marker.openPopup());
   });
 
-  if(bounds.length===1){
-    _map.setView(bounds[0], 10);
-  } else if(bounds.length>1){
-    _map.fitBounds(L.latLngBounds(bounds),{padding:[30,30],maxZoom:6});
+  // Encuadre solo la primera vez: antes se reencuadraba en cada refresco
+  // (cada 5 min) y devolvía a la vista mundial a quien estaba mirando una rosa
+  if(!_mapEncuadrado && bounds.length){
+    if(bounds.length===1){
+      _map.setView(bounds[0], 10);
+    } else {
+      _map.fitBounds(L.latLngBounds(bounds),{padding:[30,30],maxZoom:6});
+    }
+    _mapEncuadrado = true;
   }
+  if(!_map._loaded) _map.setView([20,0], 2);   // sin sensores aún: vista mundial
+  dibujaRosasMapa();
 }
 
 // Desplaza al card de la zona y expande sus sensores
