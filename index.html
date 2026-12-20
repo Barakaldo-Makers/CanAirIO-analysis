@@ -81,6 +81,19 @@
   .cbasis{display:block;font-size:.70rem;opacity:.75;margin-top:1px}
   /* fuente de referencia de la zona */
   .refsrc{margin-top:8px;font-size:.76rem}
+  /* Aerosoles: contexto de MODELO, separado de las lecturas (sin colores de AQI) */
+  .aerosoles{margin-top:10px;padding:8px 10px;border:1px dashed var(--line);
+    border-radius:8px;font-size:.76rem;color:var(--muted);line-height:1.45}
+  .aerosoles b{color:var(--ink);font-weight:600}
+  .aer-tit{font-size:.66rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+  .aer-polvo{margin-top:6px}
+  .aer-bar{display:flex;gap:2px;height:8px;margin:6px 0 4px;border-radius:4px;overflow:hidden}
+  .aer-bar span{display:block;min-width:2px}
+  .aer-it{white-space:nowrap}
+  .aer-it i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+  .aer-aviso{margin-top:4px;color:var(--ink)}
+  .aer-nota{margin-top:6px;font-size:.7rem}
+  .aerosoles .tenue{opacity:.4}
   .ep-alert{margin-top:6px;font-size:.78rem;color:#c00;background:#ffeaea;
     padding:4px 8px;border-radius:6px;border-left:3px solid #c00}
   .caqi-badge{display:inline-block;margin-top:8px}
@@ -771,6 +784,7 @@ function renderState(s){
         <span><span class="conf dudoso"></span>dudoso</span>
         <span><span class="conf no_fiable"></span>no fiable</span>
         <span style="margin-left:auto">mejor referencia disponible</span></div>`:""}
+      ${aerosolesBloque(z)}
       ${sensorsHtml}
     </div>`;
   }).join("");
@@ -1405,6 +1419,86 @@ function rosaResumen(r, met){
 }
 
 // Bloque de la tarjeta de zona
+// ── Aerosoles: contexto de MODELO (NASA GEOS-CF y CAMS), no lecturas ─────
+// El backend publica z.aerosoles = {geos_cf_aod, cams_dust_surface} (1.10.0).
+// Reparto en % del AOD a 550 nm de TODA la columna: no es masa, no es lo que
+// se respira y no identifica una fuente. La edad se calcula al mostrar, con
+// las fechas del propio dato, para que no se congele si el JSON tarda.
+// Colores: categóricos en orden fijo, uno por componente, validados (CVD)
+// como paleta de 5; nunca los del AQI ni los del ICA.
+const AER_ORDEN = ["sna","organic","sea_salt","dust","black_carbon"];
+const AER_NOMBRE = {sna:"sulfato-nitrato-amonio (SNA)", organic:"orgánico",
+                    sea_salt:"sal marina", dust:"polvo", black_carbon:"carbono negro"};
+const AER_COL = {sna:"#257de0", organic:"#f47230", sea_salt:"#00b894",
+                 dust:"#f2a600", black_carbon:"#ee7fac"};
+const escHtml = s => String(s).replace(/[&<>"']/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const pctAer = x => Math.round(x*100) + " %";
+function fechaUTC(iso){
+  const d = new Date(iso);
+  if(isNaN(d)) return "—";
+  return d.toLocaleString("es-ES", {day:"numeric", month:"short", hour:"2-digit",
+                                    minute:"2-digit", timeZone:"UTC"}) + " UTC";
+}
+function edadTxt(iso, ahora){
+  const h = (ahora - new Date(iso)) / 3.6e6;
+  if(!(h >= 0)) return "";
+  if(h < 1) return "hace menos de 1 h";
+  if(h < 48) return `hace ${Math.round(h)} h`;
+  return `hace ${fmtNum(h/24, 1)} días`;
+}
+function aerosolesBloque(z, ahora){
+  const a = z && z.aerosoles;
+  if(!a) return "";                         // JSON anterior a la 1.10.0
+  ahora = ahora || Date.now();
+  const g = a.geos_cf_aod || {}, d = a.cams_dust_surface || {};
+  const tit = `<b>Aerosoles en la columna</b> · NASA GEOS-CF, AOD a 550 nm`;
+  let geo;
+  if(g.status === "unavailable" || !g.valid_until){
+    geo = `${tit}: sin datos${g.reason ? ` (${escHtml(g.reason)})` : ""}.`;
+  }else{
+    const fl = g.flags || [];
+    const bajo = fl.includes("low_signal"), parcial = fl.includes("partial"),
+          viejo = fl.includes("stale");
+    geo = `${tit}: total ${fmtNum(g.aod_total, 2)}. Periodo de ${g.window_hours || 24} h`
+        + ` hasta ${fechaUTC(g.valid_until)} (${edadTxt(g.valid_until, ahora)}).`;
+    const fr = g.fractions;
+    if(fr){
+      const partes = AER_ORDEN.filter(k => fr[k] != null);
+      const txt = partes.map(k => `${AER_NOMBRE[k]} ${pctAer(fr[k])}`).join(", ");
+      geo += `<div class="aer-bar${bajo ? " tenue" : ""}" role="img" aria-label="Reparto del AOD: ${txt}">`
+          + partes.filter(k => fr[k] > 0).map(k =>
+              `<span style="flex:${(fr[k]*100).toFixed(1)} 1 0;background:${AER_COL[k]}" title="${AER_NOMBRE[k]}: ${pctAer(fr[k])} del AOD`
+              + ((g.aod || {})[k] != null ? ` (${fmtNum(g.aod[k], 3)})` : "") + `"></span>`).join("")
+          + `</div><div class="${bajo ? "tenue" : ""}">`
+          + partes.map(k => `<span class="aer-it"><i style="background:${AER_COL[k]}"></i>${AER_NOMBRE[k]} ${pctAer(fr[k])}</span>`).join(" · ")
+          + `</div>`;
+    }
+    const avisos = [];
+    if(bajo) avisos.push(`AOD baja (${fmtNum(g.aod_total, 2)}, umbral ${fmtNum(g.signal_threshold ?? 0.1, 1)}): reparto poco concluyente`);
+    if(parcial) avisos.push(`solo ${g.common_hours} de ${g.window_hours} h con los cinco componentes`);
+    if(viejo) avisos.push(`no se pudo actualizar` + (g.checked_at ? ` (último intento ${fechaUTC(g.checked_at)})` : ""));
+    if(avisos.length) geo += `<div class="aer-aviso">⚠ ${avisos.join(" · ")}</div>`;
+  }
+  let polvo = "";
+  const tit2 = `<b>Polvo cerca del suelo</b> · CAMS, estimación de modelo`;
+  if((d.status === "ok" || d.status === "stale") && d.value != null && d.valid_at){
+    const actual = Math.floor(ahora / 3.6e6) === Math.floor(new Date(d.valid_at).getTime() / 3.6e6);
+    polvo = `${tit2}: ${fmtNum(d.value, 1)} ${escHtml(d.unit || "µg/m³")} · `
+          + (actual ? "hora actual" : "última hora modelada") + `, ${fechaUTC(d.valid_at)}`
+          + (d.status === "stale" ? ` (${edadTxt(d.valid_at, ahora)})` : "") + ".";
+  }else if(d.status){
+    polvo = `${tit2}: no disponible${d.reason ? ` (${escHtml(d.reason)})` : ""}.`;
+  }
+  return `<div class="aerosoles">
+      <div class="aer-tit">Contexto de modelo · no son lecturas de los sensores ni cuentan en el índice</div>
+      <div>${geo}</div>${polvo ? `<div class="aer-polvo">${polvo}</div>` : ""}
+      <div class="aer-nota">El AOD mide la luz que frenan los aerosoles en toda la columna de aire:
+        no es lo que se respira a ras de suelo, el reparto es en % del AOD (no de masa) y no señala
+        una fuente concreta. El análisis de la NASA llega con retraso.</div>
+    </div>`;
+}
+
 function rosaBloque(z){
   const ro = z.rosas;
   if(!ro || !ro.ventanas) return "";
