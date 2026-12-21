@@ -438,8 +438,9 @@
         <b>🚫</b> lectura fuera del rango físico: sensor averiado o
         descalibrado, el dato se excluye del análisis
         <em>(no significa contaminación alta)</em> &nbsp;·&nbsp;
-        <b>∅</b> valor centinela: <b>0</b> en una métrica que no puede ser 0
-        físicamente significa <em>sin dato</em>, no aire perfecto
+        <b>∅</b> 0 dB: el nodo no mide ruido (no es silencio) &nbsp;·&nbsp;
+        <b>&lt;1</b> lectura real por debajo de la resolución del sensor
+        (el nodo lee 0; en PM, menos de 1 µg/m³)
       </p>
       <p class="tablegend">
         ⚠ Esta tabla sale de <b>sensors.json</b>, que publica los PM
@@ -566,10 +567,14 @@ function fmtTime(iso){
 }
 
 // ── helpers de presentación ────────────────────────────────────────────────
-// Un 0 en estas métricas es físicamente imposible (o implica ausencia de
-// medida). Se pinta como valor centinela para que no se lea como "aire
-// perfecto" ni como una lectura real.
-const ZERO_IS_SENTINEL = new Set(["pm25","pm10","pm1","no2","o3","nh3","co","db"]);
+// Un 0 de ruido (dB) es imposible: es un centinela, el nodo no mide ruido.
+// En PM y gases, NO: si el nodo no lleva ese sensor, el backend ya publica
+// null (su media de la ventana es 0, ZERO_MEANS_ABSENT) y la casilla sale
+// «—». Un 0 que llega es una lectura real por debajo de la resolución del
+// sensor (PM en enteros: < 1 µg/m³). Antes se marcaba como «sin dato» y
+// convertía lecturas reales en ausencias (auditoría del 21-dic, d2g).
+const ZERO_IS_SENTINEL = new Set(["db"]);
+const ZERO_BAJO_RESOLUCION = new Set(["pm25","pm10","pm1","no2","o3","nh3","co"]);
 
 // Horas tras las cuales un nodo se considera obsoleto y se marca aparte.
 const STALE_H = 2;
@@ -598,6 +603,15 @@ function fmtBias(b){
   return (v>=0?"+":"−") + Math.abs(v).toFixed(0) + " %";
 }
 // factor de corrección -> sesgo implícito en %
+// rho / sesgo / n de una métrica de la zona, del backend (metrics_conf).
+// Acepta las dos formas publicadas: {metrica: {...}} (desde la 1.10.3) y la
+// anterior, en la que cada zona traía las de todas: {geo3: {metrica: {...}}}.
+function metricConf(z, k){
+  const mc = (z && z.metrics_conf) || {};
+  const propia = (mc[z.geo3] && typeof mc[z.geo3] === "object") ? mc[z.geo3] : mc;
+  const q = propia[k];
+  return (q && typeof q === "object") ? q : null;
+}
 function factorToBias(f){
   if(f==null || isNaN(f) || Number(f)===0) return null;
   return (1/Number(f) - 1) * 100;
@@ -661,18 +675,24 @@ function renderState(s){
   if(!s.zones || !s.zones.length){ host.innerHTML='<div class="empty">Sin zonas activas.</div>'; return; }
   host.innerHTML = s.zones.map(z=>{
     const st = z.status in ST ? z.status : "ok";
-    const m = (k,u)=> (z[k]==null?"—":(Math.round(z[k]*10)/10)+(u||""));
+    // un positivo que redondea a 0 se muestra como «<0.1», no como 0
+    const m = (k,u)=> (z[k]==null ? "—"
+                     : (z[k]>0 && z[k]<0.05 ? "<0.1" : Math.round(z[k]*10)/10) + (u||""));
     // El tooltip decía siempre "vs CAMS", y eso dejó de ser cierto: la zona
     // indica su propia referencia en la línea de abajo. La explicación de qué
     // significa la etiqueta está en el desplegable bajo las tarjetas.
     const cf = (k)=>{ const c=(z.confidence||{})[k];
-      return c?`<span class="conf ${c}" title="Fiabilidad frente a la referencia de esta zona: ${c}"></span>`:""; };
+      if(!c) return "";
+      const q = metricConf(z, k) || {};
+      const det = [q.rho!=null ? `rho ${fmtRho(q.rho)}` : null,
+                   q.n!=null ? `${q.n} h` : null].filter(Boolean).join(", ");
+      return `<span class="conf ${c}" title="Fiabilidad frente a la referencia de esta zona: ${c}${det?` (${det})`:""}"></span>`; };
     // Fiabilidad numérica. El backend publica la etiqueta en `confidence` y
     // los factores de corrección en dos sitios distintos: `pm25_corr_factor`
     // a nivel de zona y `sensors[].pm_corrections[k].factor` a nivel de nodo.
     // Se usa el de zona si existe y, si no, la mediana de los nodos.
-    // rho y n solo se muestran si el backend llega a publicarlos (issues #4 y #5).
-    // No se inventa ningún número: lo que falta sale como "—".
+    // rho y n salen de z.metrics_conf (issues #4 y #5). Lo que falta sale
+    // como "—": no se inventa ningún número.
     const factorFor = (k)=>{
       if(k==="pm25" && z.pm25_corr_factor!=null) return z.pm25_corr_factor;
       const fs = (z.sensors||[])
@@ -1064,9 +1084,14 @@ function renderSensors(){
     // Valor centinela: 0 donde físicamente no puede haberlo (o donde 0 dB
     // no es una medida). Se marca para que no se lea como dato real.
     if(v===0 && ZERO_IS_SENTINEL.has(k)){
-      const t = `0 en ${k.toUpperCase()} es un valor centinela: el nodo no `
-              + `aporta medida real de esta métrica. No significa aire limpio.`;
+      const t = `0 dB no es una medida posible: el nodo no aporta ruido.`;
       return `<td class="num sentinel" title="${t}">0<span class="mark">∅</span></td>`;
+    }
+    if(v===0 && ZERO_BAJO_RESOLUCION.has(k)){
+      const t = `Lectura real por debajo de la resolución del sensor `
+              + `(en PM, menos de 1 µg/m³). El nodo sí mide esta métrica: `
+              + `si no la midiera, la casilla saldría «—».`;
+      return `<td class="num" title="${t}">&lt;1</td>`;
     }
     return `<td class="num">${v}</td>`;
   };
@@ -1103,8 +1128,8 @@ document.querySelectorAll(".senstable th").forEach(th=>{
 
 // ── CONTRASTE CON LA REFERENCIA OFICIAL ─────────────────────────────────────
 // Tabla de fiabilidad por zona y métrica. Los números salen del backend:
-// - rho y n: solo si llegan publicados (issues #4 y #5).
-// - sesgo: del factor de corrección si no hay sesgo explícito.
+// - rho, sesgo y n: de metrics_conf, la misma comparación que da la etiqueta.
+// - sesgo: si no llega, se deduce del factor de corrección.
 // Lo que no llega se muestra como "—", nunca como 0.
 function renderDataQuality(s){
   const host = document.getElementById("dq");
@@ -1145,11 +1170,15 @@ function renderDataQuality(s){
           f = fs.length%2 ? fs[mid] : (fs[mid-1]+fs[mid])/2;
         }
       }
-      const bias = factorToBias(f);
+      const q = metricConf(z, k) || {};
+      const biasExp = (q.bias_pct!=null && !isNaN(q.bias_pct)) ? Number(q.bias_pct) : null;
+      const bias = biasExp!=null ? biasExp : factorToBias(f);
       const nSens = (z.sensors||[]).filter(se=>{
         const m=(se.metrics||{})[k]; return m && m.value!=null;
       }).length;
-      rows.push({z:z.geo3, k, c, rho:null, bias, n:null, nSens,
+      rows.push({z:z.geo3, k, c, rho:(q.rho!=null ? Number(q.rho) : null), bias,
+                 biasDe:(biasExp!=null ? "comparación" : (f!=null ? "factor" : null)),
+                 n:(q.n!=null ? Number(q.n) : null), nSens,
                  ref:z.ref_source, refSt:z.ref_stations, factor:f,
                  rmseFactor: rmseOf(z, k, "rmse_factor_model"),
                  measured: (k==="pm25") ? z.pm25
@@ -1179,7 +1208,7 @@ function renderDataQuality(s){
       <td>${FUENTE[r.ref]||r.ref||"—"}${r.refSt?` <span class="nv" title="${r.refSt}">· ${r.refSt.split(",").length} est.</span>`:""}</td>
       <td><span class="conf ${r.c}"></span> ${cLabel[r.c]||r.c}</td>
       <td class="num">${fmtRho(r.rho)}</td>
-      <td class="num ${biasClass(r.bias)}">${fmtBias(r.bias)}</td>
+      <td class="num ${biasClass(r.bias)}" title="${r.biasDe==="comparación" ? "Sesgo de la comparación con la referencia" : r.biasDe==="factor" ? "Sesgo deducido del factor de corrección: 1/factor − 1" : ""}">${fmtBias(r.bias)}</td>
       <td class="num">${fmtN(r.n)}</td>
       <td class="num">${r.factor!=null?r.factor:"—"}</td>
       <td class="num ${useless?"bv":"nv"}" title="${rtitle}">${rt}</td>
@@ -1187,11 +1216,13 @@ function renderDataQuality(s){
     </tr>`;}).join("")}
     </tbody></table></div>
     <p class="tablegend">
-      El <b>sesgo</b> se deduce del factor de corrección cuando el backend no
-      publica un sesgo explícito: <span class="mono">sesgo = 1/factor − 1</span>.
-      Un factor de 18,35 equivale a −95 % (el nodo lee 18 veces de más).
-      <em>rho y n aparecen como «—» hasta que el backend los publique</em>
-      (issues #4 y #5).
+      <b>rho</b> (Spearman), <b>sesgo</b> y <b>n</b> (horas emparejadas) son
+      los de la comparación con la referencia de la zona, la misma que da la
+      etiqueta. Si el backend no publica el sesgo, se deduce del factor de
+      corrección: <span class="mono">sesgo = 1/factor − 1</span> (un factor de
+      18,35 equivale a −95 %: el nodo lee 18 veces de más). Lo que falta sale
+      «—»: el sesgo y la n se guardan desde la 1.10.3 y aparecen tras el
+      siguiente ciclo.
     </p>
     <p class="tablegend">
       <b>Sobre PM10.</b> Los nodos con Sensirion SPS30 <em>derivan</em> PM4 y
@@ -1433,7 +1464,19 @@ const AER_COL = {sna:"#257de0", organic:"#f47230", sea_salt:"#00b894",
                  dust:"#f2a600", black_carbon:"#ee7fac"};
 const escHtml = s => String(s).replace(/[&<>"']/g,
   c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-const pctAer = x => Math.round(x*100) + " %";
+// Porcentajes enteros que suman 100 (mayor resto): redondear cada uno por
+// separado podía dar 98–101 % en total.
+function pctEnteros(fr, claves){
+  const raw = claves.map(k => Math.max(0, Number(fr[k]) || 0) * 100);
+  const tot = raw.reduce((a, b) => a + b, 0);
+  if(!(tot > 0)) return Object.fromEntries(claves.map(k => [k, 0]));
+  const esc = raw.map(v => v * 100 / tot);
+  const base = esc.map(Math.floor);
+  let falta = 100 - base.reduce((a, b) => a + b, 0);
+  esc.map((v, i) => [v - base[i], i]).sort((a, b) => b[0] - a[0])
+     .forEach(([, i]) => { if(falta > 0){ base[i]++; falta--; } });
+  return Object.fromEntries(claves.map((k, i) => [k, base[i]]));
+}
 function fechaUTC(iso){
   const d = new Date(iso);
   if(isNaN(d)) return "—";
@@ -1465,13 +1508,14 @@ function aerosolesBloque(z, ahora){
     const fr = g.fractions;
     if(fr){
       const partes = AER_ORDEN.filter(k => fr[k] != null);
-      const txt = partes.map(k => `${AER_NOMBRE[k]} ${pctAer(fr[k])}`).join(", ");
+      const pc = pctEnteros(fr, partes);
+      const txt = partes.map(k => `${AER_NOMBRE[k]} ${pc[k]} %`).join(", ");
       geo += `<div class="aer-bar${bajo ? " tenue" : ""}" role="img" aria-label="Reparto del AOD: ${txt}">`
           + partes.filter(k => fr[k] > 0).map(k =>
-              `<span style="flex:${(fr[k]*100).toFixed(1)} 1 0;background:${AER_COL[k]}" title="${AER_NOMBRE[k]}: ${pctAer(fr[k])} del AOD`
+              `<span style="flex:${(fr[k]*100).toFixed(1)} 1 0;background:${AER_COL[k]}" title="${AER_NOMBRE[k]}: ${pc[k]} % del AOD`
               + ((g.aod || {})[k] != null ? ` (${fmtNum(g.aod[k], 3)})` : "") + `"></span>`).join("")
           + `</div><div class="${bajo ? "tenue" : ""}">`
-          + partes.map(k => `<span class="aer-it"><i style="background:${AER_COL[k]}"></i>${AER_NOMBRE[k]} ${pctAer(fr[k])}</span>`).join(" · ")
+          + partes.map(k => `<span class="aer-it"><i style="background:${AER_COL[k]}"></i>${AER_NOMBRE[k]} ${pc[k]} %</span>`).join(" · ")
           + `</div>`;
     }
     const avisos = [];
