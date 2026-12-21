@@ -439,8 +439,9 @@
         descalibrado, el dato se excluye del análisis
         <em>(no significa contaminación alta)</em> &nbsp;·&nbsp;
         <b>∅</b> 0 dB: el nodo no mide ruido (no es silencio) &nbsp;·&nbsp;
-        <b>&lt;1</b> lectura real por debajo de la resolución del sensor
-        (el nodo lee 0; en PM, menos de 1 µg/m³)
+        <b>&lt;1</b> · <b>≈0</b> lectura real por debajo de la resolución del
+        sensor: el nodo lee 0 (en PM, menos de 1 µg/m³; en gases, por debajo
+        de lo que distingue su sensor)
       </p>
       <p class="tablegend">
         ⚠ Esta tabla sale de <b>sensors.json</b>, que publica los PM
@@ -575,6 +576,14 @@ function fmtTime(iso){
 // convertía lecturas reales en ausencias (auditoría del 21-dic, d2g).
 const ZERO_IS_SENTINEL = new Set(["db"]);
 const ZERO_BAJO_RESOLUCION = new Set(["pm25","pm10","pm1","no2","o3","nh3","co"]);
+// Cómo se escribe una lectura 0 bajo la resolución, igual en la tarjeta y
+// en la tabla: en PM los sensores dan enteros, así que «<1» (µg/m³); en los
+// gases la resolución depende del sensor, así que «≈0».
+const PM_ENTEROS = new Set(["pm25","pm10","pm1"]);
+const ceroBajoResolucion = k => PM_ENTEROS.has(k) ? "<1" : "≈0";
+const TITULO_CERO = k => `Lectura real por debajo de la resolución del sensor`
+  + (PM_ENTEROS.has(k) ? ` (menos de 1 µg/m³)` : ``)
+  + `. El nodo sí mide esta métrica: si no la midiera, saldría «—».`;
 
 // Horas tras las cuales un nodo se considera obsoleto y se marca aparte.
 const STALE_H = 2;
@@ -611,6 +620,12 @@ function metricConf(z, k){
   const propia = (mc[z.geo3] && typeof mc[z.geo3] === "object") ? mc[z.geo3] : mc;
   const q = propia[k];
   return (q && typeof q === "object") ? q : null;
+}
+// Factor de corrección con dos decimales (llegaba con decimales flotantes:
+// 0.6640000000000001).
+function fmtFactor(f){
+  if(f==null || isNaN(f)) return "—";
+  return Number(f).toFixed(2);
 }
 function factorToBias(f){
   if(f==null || isNaN(f) || Number(f)===0) return null;
@@ -675,9 +690,17 @@ function renderState(s){
   if(!s.zones || !s.zones.length){ host.innerHTML='<div class="empty">Sin zonas activas.</div>'; return; }
   host.innerHTML = s.zones.map(z=>{
     const st = z.status in ST ? z.status : "ok";
-    // un positivo que redondea a 0 se muestra como «<0.1», no como 0
-    const m = (k,u)=> (z[k]==null ? "—"
-                     : (z[k]>0 && z[k]<0.05 ? "<0.1" : Math.round(z[k]*10)/10) + (u||""));
+    // Un 0 de PM o gas es una lectura bajo la resolución: se escribe igual
+    // que en la tabla de sensores («<1» en PM, «≈0» en gases). Un positivo
+    // que redondea a 0 (una media con algún 1 entre ceros) es «<0.1».
+    const m = (k,u)=>{
+      const v = z[k];
+      if(v==null) return "—";
+      const kk = k === "noise_db" ? "db" : k;
+      if(v===0 && ZERO_BAJO_RESOLUCION.has(kk))
+        return `<span title="${TITULO_CERO(kk)}">${ceroBajoResolucion(kk).replace("<","&lt;")}</span>${u||""}`;
+      return (v>0 && v<0.05 ? "&lt;0.1" : Math.round(v*10)/10) + (u||"");
+    };
     // El tooltip decía siempre "vs CAMS", y eso dejó de ser cierto: la zona
     // indica su propia referencia en la línea de abajo. La explicación de qué
     // significa la etiqueta está en el desplegable bajo las tarjetas.
@@ -704,14 +727,22 @@ function renderState(s){
       const mid = Math.floor(fs.length/2);
       return fs.length%2 ? fs[mid] : (fs[mid-1]+fs[mid])/2;
     };
+    // Los mismos números que la tabla de contraste (metricConf): antes esta
+    // línea seguía con rho y n a null y el sesgo deducido del factor, y la
+    // tarjeta de d29 decía «rho — · sesgo +1 % · n —» frente a «+0,16 ·
+    // −5,9 % · 49» de la tabla (auditoría del 21-dic).
     const confNum = (k)=>{
       const c = (z.confidence||{})[k];
       if(!c) return "";
       const f = factorFor(k);
-      const bias = factorToBias(f);
-      return `<span class="confdetail" title="rho: correlación de rangos con la referencia · sesgo: diferencia media en % · n: horas comparables">`
-        + `rho <b>${fmtRho(null)}</b> · sesgo <b class="${biasClass(bias)}">${fmtBias(bias)}</b> · n ${fmtN(null)}`
-        + (f!=null?` · factor ×${f}`:"")
+      const q = metricConf(z, k) || {};
+      const biasExp = (q.bias_pct!=null && !isNaN(q.bias_pct)) ? Number(q.bias_pct) : null;
+      const bias = biasExp!=null ? biasExp : factorToBias(f);
+      const deDonde = biasExp!=null ? "sesgo de la comparación con la referencia"
+                    : (f!=null ? "sesgo deducido del factor (1/factor − 1)" : "");
+      return `<span class="confdetail" title="rho: correlación de rangos con la referencia · sesgo: diferencia media en %${deDonde?` (${deDonde})`:""} · n: horas comparables">`
+        + `rho <b>${fmtRho(q.rho)}</b> · sesgo <b class="${biasClass(bias)}">${fmtBias(bias)}</b> · n ${fmtN(q.n)}`
+        + (f!=null?` · factor ×${fmtFactor(f)}`:"")
         + `</span>`;
     };
     const hasConf = z.confidence && Object.values(z.confidence).some(v=>v);
@@ -1088,10 +1119,7 @@ function renderSensors(){
       return `<td class="num sentinel" title="${t}">0<span class="mark">∅</span></td>`;
     }
     if(v===0 && ZERO_BAJO_RESOLUCION.has(k)){
-      const t = `Lectura real por debajo de la resolución del sensor `
-              + `(en PM, menos de 1 µg/m³). El nodo sí mide esta métrica: `
-              + `si no la midiera, la casilla saldría «—».`;
-      return `<td class="num" title="${t}">&lt;1</td>`;
+      return `<td class="num" title="${TITULO_CERO(k)}">${ceroBajoResolucion(k).replace("<","&lt;")}</td>`;
     }
     return `<td class="num">${v}</td>`;
   };
@@ -1210,7 +1238,7 @@ function renderDataQuality(s){
       <td class="num">${fmtRho(r.rho)}</td>
       <td class="num ${biasClass(r.bias)}" title="${r.biasDe==="comparación" ? "Sesgo de la comparación con la referencia" : r.biasDe==="factor" ? "Sesgo deducido del factor de corrección: 1/factor − 1" : ""}">${fmtBias(r.bias)}</td>
       <td class="num">${fmtN(r.n)}</td>
-      <td class="num">${r.factor!=null?r.factor:"—"}</td>
+      <td class="num">${r.factor!=null?fmtFactor(r.factor):"—"}</td>
       <td class="num ${useless?"bv":"nv"}" title="${rtitle}">${rt}</td>
       <td class="num">${r.nSens}</td>
     </tr>`;}).join("")}
@@ -1458,6 +1486,9 @@ function rosaResumen(r, met){
 // Colores: categóricos en orden fijo, uno por componente, validados (CVD)
 // como paleta de 5; nunca los del AQI ni los del ICA.
 const AER_ORDEN = ["sna","organic","sea_salt","dust","black_carbon"];
+// Por debajo de esto el polvo desértico de CAMS no se cuenta como presente
+// (µg/m³); por encima se da el valor.
+const POLVO_APRECIABLE = 1;
 const AER_NOMBRE = {sna:"sulfato-nitrato-amonio (SNA)", organic:"orgánico",
                     sea_salt:"sal marina", dust:"polvo", black_carbon:"carbono negro"};
 const AER_COL = {sna:"#257de0", organic:"#f47230", sea_salt:"#00b894",
@@ -1525,12 +1556,21 @@ function aerosolesBloque(z, ahora){
     if(avisos.length) geo += `<div class="aer-aviso">⚠ ${avisos.join(" · ")}</div>`;
   }
   let polvo = "";
-  const tit2 = `<b>Polvo cerca del suelo</b> · CAMS, estimación de modelo`;
+  // Es polvo MINERAL DEL DESIERTO (calima, intrusiones saharianas), no el
+  // PM2.5 total: fuera de los episodios el modelo da prácticamente 0. Un
+  // «0,0 µg/m³» a secas, todos los días, se leía como un fallo; por debajo
+  // de 1 µg/m³ se dice que no hay polvo apreciable y el valor exacto queda
+  // en el tooltip. El número solo se escribe cuando hay algo que contar.
+  const tit2 = `<b>Polvo desértico cerca del suelo</b> · CAMS, estimación de modelo`;
   if((d.status === "ok" || d.status === "stale") && d.value != null && d.valid_at){
     const actual = Math.floor(ahora / 3.6e6) === Math.floor(new Date(d.valid_at).getTime() / 3.6e6);
-    polvo = `${tit2}: ${fmtNum(d.value, 1)} ${escHtml(d.unit || "µg/m³")} · `
-          + (actual ? "hora actual" : "última hora modelada") + `, ${fechaUTC(d.valid_at)}`
-          + (d.status === "stale" ? ` (${edadTxt(d.valid_at, ahora)})` : "") + ".";
+    const unidad = escHtml(d.unit || "µg/m³");
+    const cuando = (actual ? "hora actual" : "última hora modelada") + `, ${fechaUTC(d.valid_at)}`
+                 + (d.status === "stale" ? `, ${edadTxt(d.valid_at, ahora)}` : "");
+    polvo = d.value < POLVO_APRECIABLE
+      ? `${tit2}: <span title="Valor del modelo: ${fmtNum(d.value, 1)} ${unidad}">no apreciable</span>`
+        + ` (menos de ${POLVO_APRECIABLE} ${unidad}; ${cuando}).`
+      : `${tit2}: <b>${fmtNum(d.value, 1)} ${unidad}</b> · ${cuando}.`;
   }else if(d.status){
     polvo = `${tit2}: no disponible${d.reason ? ` (${escHtml(d.reason)})` : ""}.`;
   }
@@ -1539,7 +1579,9 @@ function aerosolesBloque(z, ahora){
       <div>${geo}</div>${polvo ? `<div class="aer-polvo">${polvo}</div>` : ""}
       <div class="aer-nota">El AOD mide la luz que frenan los aerosoles en toda la columna de aire:
         no es lo que se respira a ras de suelo, el reparto es en % del AOD (no de masa) y no señala
-        una fuente concreta. El análisis de la NASA llega con retraso.</div>
+        una fuente concreta. El análisis de la NASA llega con retraso, un día entero de golpe.
+        El polvo de CAMS es solo polvo mineral del desierto (calima), no el PM2.5 total: fuera de
+        los episodios es prácticamente cero.</div>
     </div>`;
 }
 
