@@ -221,6 +221,14 @@
     border:1px solid var(--line);background:var(--panel);color:var(--muted);
     padding:6px 12px;border-radius:999px;cursor:pointer}
   .controls button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  /* selector de idioma */
+  .langsel{font-family:"JetBrains Mono",monospace;font-size:.78rem;color:var(--muted);
+    display:flex;gap:4px;align-items:center}
+  .langsel a{color:var(--muted);text-decoration:none;padding:2px 7px;border-radius:999px;
+    border:1px solid transparent}
+  .langsel a:hover{color:var(--accent);border-color:var(--line)}
+  .langsel a.on{color:#fff;background:var(--accent)}
+  .hdr-r{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
   footer{margin-top:50px;border-top:1px solid var(--line);padding-top:16px;
     font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
   a{color:var(--accent)}
@@ -286,25 +294,31 @@
 <div class="wrap">
   <header>
     <div>
-      <h1>Aire<span class="dot">.</span></h1>
-      <div class="sub">Calidad del aire por zonas · datos comunitarios CanAirIO + meteo Open-Meteo</div>
+      <h1 data-i18n="h1">Aire<span class="dot">.</span></h1>
+      <div class="sub" data-i18n="sub">Calidad del aire por zonas · datos comunitarios CanAirIO + meteo Open-Meteo</div>
     </div>
-    <div class="updated" id="updated">cargando…</div>
+    <div class="hdr-r">
+      <nav class="langsel" aria-label="Idioma / Language">
+        <a href="?lang=es" hreflang="es" lang="es" data-lang="es" title="Español">ES</a>
+        <a href="?lang=en" hreflang="en" lang="en" data-lang="en" title="English">EN</a>
+      </nav>
+      <div class="updated" id="updated" data-i18n="cargando">cargando…</div>
+    </div>
   </header>
 
   <!-- MAPA MUNDIAL DE ZONAS ACTIVAS -->
   <section>
-    <p class="eyebrow">Mapa de zonas activas</p>
+    <p class="eyebrow" data-i18n="mapa">Mapa de zonas activas</p>
     <div id="map"></div>
   </section>
 
   <section>
-    <p class="eyebrow">Estado actual por zona</p>
-    <div class="zones" id="zones"><div class="empty">Cargando datos…</div></div>
+    <p class="eyebrow" data-i18n="estado">Estado actual por zona</p>
+    <div class="zones" id="zones"><div class="empty" data-i18n="cargando_datos">Cargando datos…</div></div>
 
     <details class="explica">
-      <summary>¿Qué significan «fiable», el rho y el sesgo?</summary>
-      <div class="explica-body">
+      <summary data-i18n="explica_t">¿Qué significan «fiable», el rho y el sesgo?</summary>
+      <div class="explica-body" data-i18n="explica">
         <p>Cada métrica se compara con una estación oficial de referencia, y de
         esa comparación salen <b>dos números que miden cosas distintas</b>.</p>
 
@@ -386,18 +400,19 @@
   </section>
 
   <section>
-    <p class="eyebrow">Evolución</p>
+    <p class="eyebrow" data-i18n="evolucion">Evolución</p>
     <div class="controls" id="zonePicker"></div>
     <div class="charts">
       <div class="chartbox">
-        <h3>Índice de calidad del aire (AQI)</h3>
-        <p class="cap">Menor es mejor · escala tipo EPA sobre PM2.5</p>
+        <h3 data-i18n="aqi_t">Índice de calidad del aire (AQI)</h3>
+        <p class="cap" data-i18n="aqi_cap">Menor es mejor · escala tipo EPA sobre PM2.5</p>
         <canvas id="aqiChart"></canvas>
       </div>
       <div class="chartbox">
-        <h3>PM2.5 y ruido</h3>
-        <p class="cap">Partículas finas (µg/m³) y nivel sonoro (dB). Discontinua:
-          PM2.5 de las estaciones oficiales cercanas</p>
+        <h3 data-i18n="pm_t">PM2.5 y ruido</h3>
+        <p class="cap" data-i18n="pm_cap">Partículas finas (µg/m³) y nivel sonoro (dB). Discontinua
+          oscura: PM2.5 de las estaciones oficiales cercanas. Punteada gris:
+          PM2.5 del modelo CAMS (estimación, no medida)</p>
         <canvas id="pmChart"></canvas>
         <p class="cap refcap" id="refCap"></p>
       </div>
@@ -405,21 +420,21 @@
   </section>
 
   <section>
-    <p class="eyebrow">Cambios de estado recientes</p>
+    <p class="eyebrow" data-i18n="cambios">Cambios de estado recientes</p>
     <div class="timeline" id="timeline"><div class="empty">—</div></div>
   </section>
 
   <section>
-    <p class="eyebrow">Todos los sensores CanAirIO</p>
+    <p class="eyebrow" data-i18n="todos">Todos los sensores CanAirIO</p>
     <div class="sensbar">
-      <input type="search" id="sensSearch" placeholder="Buscar por nombre o zona…" autocomplete="off">
+      <input type="search" id="sensSearch" placeholder="Buscar por nombre o zona…" data-i18n-ph="buscar" autocomplete="off">
       <span class="senscount" id="sensCount"></span>
     </div>
     <div class="senswrap">
       <table class="senstable" id="sensTable">
         <thead><tr>
           <th data-k="name">Sensor</th>
-          <th data-k="geo3">Zona</th>
+          <th data-k="geo3" data-i18n="th_zona">Zona</th>
           <th data-k="pm25" class="num">PM2.5<span class="u">µg/m³</span></th>
           <th data-k="pm10" class="num">PM10<span class="u">µg/m³</span></th>
           <th data-k="no2" class="num">NO₂<span class="u">µg/m³</span></th>
@@ -427,13 +442,13 @@
           <th data-k="nh3" class="num">NH₃<span class="u">µg/m³</span></th>
           <th data-k="co" class="num">CO<span class="u">mg/m³</span></th>
           <th data-k="co2" class="num">CO₂<span class="u">ppm</span></th>
-          <th data-k="db" class="num">Ruido<span class="u">dB</span></th>
-          <th data-k="last_time">Última lectura</th>
+          <th data-k="db" class="num" data-i18n="th_ruido">Ruido<span class="u">dB</span></th>
+          <th data-k="last_time" data-i18n="th_ultima">Última lectura</th>
         </tr></thead>
-        <tbody id="sensBody"><tr><td colspan="11" class="empty">Cargando sensores…</td></tr></tbody>
+        <tbody id="sensBody"><tr><td colspan="11" class="empty" data-i18n="cargando_sens">Cargando sensores…</td></tr></tbody>
       </table>
     </div>
-      <p class="tablegend">
+      <p class="tablegend" data-i18n="leyenda_tabla">
         <b>—</b> el nodo no lleva ese sensor &nbsp;·&nbsp;
         <b>🚫</b> lectura fuera del rango físico: sensor averiado o
         descalibrado, el dato se excluye del análisis
@@ -443,7 +458,7 @@
         sensor: el nodo lee 0 (en PM, menos de 1 µg/m³; en gases, por debajo
         de lo que distingue su sensor)
       </p>
-      <p class="tablegend">
+      <p class="tablegend" data-i18n="aviso_tabla">
         ⚠ Esta tabla sale de <b>sensors.json</b>, que publica los PM
         <b>redondeados a entero</b> y sin campo PM1, mientras las tarjetas de
         zona salen de <b>state.json</b>, con decimales. El mismo nodo puede
@@ -451,8 +466,8 @@
         PM10 de los nodos SPS30 tiene ±25 µg/m³ de precisión especificada.
       </p>
       <div class="dlbar">
-        <button id="dlCsv" type="button">⬇ CSV del histórico de la zona</button>
-        <button id="dlSensors" type="button">⬇ CSV de los sensores</button>
+        <button id="dlCsv" type="button" data-i18n="dl_csv">⬇ CSV del histórico de la zona</button>
+        <button id="dlSensors" type="button" data-i18n="dl_sens">⬇ CSV de los sensores</button>
         <button id="dlJson" type="button">⬇ sensors.json</button>
         <a href="data/state.json" download>state.json</a>
         <a href="data/history.json" download>history.json</a>
@@ -460,9 +475,9 @@
   </section>
 
   <section>
-    <p class="eyebrow">Contraste con la referencia oficial</p>
-    <div id="dq"><div class="empty">Cargando…</div></div>
-    <p class="tablegend">
+    <p class="eyebrow" data-i18n="contraste">Contraste con la referencia oficial</p>
+    <div id="dq"><div class="empty" data-i18n="cargando_corto">Cargando…</div></div>
+    <p class="tablegend" data-i18n="leyenda_dq">
       <b>rho</b> · correlación de rangos de Spearman entre el nodo y la
       referencia: mira solo si la curva se mueve igual, no los valores &nbsp;·&nbsp;
       <b>sesgo</b> · diferencia media en porcentaje (positivo = el nodo lee
@@ -474,13 +489,192 @@
   </section>
 
   <footer>
-    <span>Generado automáticamente desde sensores comunitarios. No es una fuente oficial.</span>
+    <span data-i18n="pie">Generado automáticamente desde sensores comunitarios. No es una fuente oficial.</span>
     <span id="meta"></span>
   </footer>
 </div>
 
 <script>
-const ST = {ok:"ok", warning:"atención", critical:"crítico"};
+// ── Idioma: ES / EN (1.11.0) ────────────────────────────────────────────────
+// Un solo index.html para los dos idiomas: la lógica no se duplica.
+// Orden: ?lang= de la URL (enlazable), lo elegido la última vez (localStorage)
+// y el idioma del navegador: español, euskera, catalán o gallego -> ES; otro
+// cualquiera -> EN. El selector de la cabecera son dos enlaces ?lang=.
+//   T(es, en)   el texto en el idioma activo; los dos van juntos en el código
+//               (no L: L es Leaflet)
+//   tx(o, campo) frase del motor: en inglés usa «campo_en» (state.json de la
+//                1.11.0 en adelante) y, si no viene, cae al español
+// Los nombres de las columnas del CSV no se traducen: son datos.
+const LANG = (()=>{
+  const q = new URLSearchParams(location.search).get("lang");
+  if(q==="es" || q==="en"){
+    try{ localStorage.setItem("lang", q); }catch(e){}
+    return q;
+  }
+  try{ const g = localStorage.getItem("lang"); if(g==="es" || g==="en") return g; }catch(e){}
+  const nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "es");
+  return /^(es|eu|ca|gl)\b/i.test(nav) ? "es" : "en";
+})();
+const EN = LANG === "en";
+const LOC = EN ? "en-GB" : "es-ES";
+const T = (es, en) => EN ? en : es;
+function tx(o, k){
+  if(!o) return o;
+  const en = o[k + "_en"];
+  return (EN && en!=null && en!=="") ? en : o[k];
+}
+// Textos fijos del HTML marcados con data-i18n: el español está en el propio
+// HTML; aquí solo va el inglés.
+const I18N_EN = {
+  h1: `Air<span class="dot">.</span>`,
+  sub: "Air quality by zone · CanAirIO community data + Open-Meteo weather",
+  cargando: "loading…",
+  mapa: "Map of active zones",
+  estado: "Current status by zone",
+  cargando_datos: "Loading data…",
+  cargando_sens: "Loading sensors…",
+  cargando_corto: "Loading…",
+  explica_t: "What do «reliable», rho and bias mean?",
+  explica: `
+        <p>Each metric is compared with an official reference station, and that
+        comparison yields <b>two numbers that measure different things</b>.</p>
+
+        <div class="ex2">
+          <div>
+            <h4>Rho — does it move the same way?</h4>
+            <p>It goes from <b>−1 to +1</b> and looks only at the <b>shape</b> of
+            the curve, not at the values.</p>
+            <ul>
+              <li><b>+1</b> · when the station goes up, the sensor goes up; when
+                  it goes down, it goes down</li>
+              <li><b>0</b> · no relation, the sensor does its own thing</li>
+              <li><b>−1</b> · it does exactly the opposite</li>
+            </ul>
+            <p>It does not matter whether it reads 5 or 500. What matters is
+            whether it follows.</p>
+          </div>
+          <div>
+            <h4>Bias — does it get the value right?</h4>
+            <p>The mean difference from the station, as a percentage.</p>
+            <ul>
+              <li><b>−19 %</b> · on average it reads 19 % below the real value</li>
+              <li><b>+585 %</b> · it reads almost seven times what is there</li>
+              <li><b>0 %</b> · spot on</li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="ex-clave">Think of a clock: <b>rho is whether it runs at the
+        right speed; bias is whether it shows the right time.</b> A clock that is
+        always 10 minutes slow is not broken, it is off, and you fix it by moving
+        the hands once — that is the correction factor. One that is sometimes
+        fast and sometimes slow can be right on average and still be useless.</p>
+
+        <p><b>That is why rho comes first:</b> bias can be corrected with a
+        multiplication, rho cannot be corrected at all.</p>
+
+        <h4>The labels</h4>
+        <table class="ex-tabla">
+          <tr>
+            <td><span class="conf fiable"></span> <b>reliable</b></td>
+            <td>rho ≥ 0.6 and bias within ±50 %</td>
+          </tr>
+          <tr>
+            <td><span class="conf dudoso"></span> <b>doubtful</b></td>
+            <td>Good for trends and alerts, but the absolute value needs the
+                correction before it can be trusted</td>
+          </tr>
+          <tr>
+            <td><span class="conf no_fiable"></span> <b>unreliable</b></td>
+            <td>rho &lt; 0.3, negative rho, or bias &gt; 300 %. It is excluded from
+                alerts and episodes</td>
+          </tr>
+        </table>
+
+        <h4>What to aim for</h4>
+        <table class="ex-tabla">
+          <tr><th></th><th>rho</th><th>bias</th></tr>
+          <tr><td><b>PM2.5 · PM10</b></td><td>&gt; 0.7 good · &gt; 0.8 very good</td>
+              <td>±30 %</td></tr>
+          <tr><td><b>Gases</b> (NO₂, O₃, NH₃)</td><td>&gt; 0.5 is already acceptable</td>
+              <td>±50 %</td></tr>
+        </table>
+        <p>Optical particle sensors do much better than electrochemical gas
+        sensors: do not expect PM2.5 figures from an NO₂ sensor.</p>
+
+        <p class="ex-nota"><b>A negative rho is the most telling sign.</b> It
+        means the sensor moves against reality, and that is not measuring badly:
+        it is measuring <em>something else</em>. In gas sensors it is usually
+        temperature.</p>
+
+        <p class="ex-nota">Next to each comparison you will see <b>n</b>: how many
+        hours could be compared. With n=12 a high rho may be chance; with n=45 it
+        starts to mean something. Below 12 pairs the metric is discarded, because
+        the number would mislead more than it informs.</p>`,
+  evolucion: "Over time",
+  aqi_t: "Air quality index (AQI)",
+  aqi_cap: "Lower is better · EPA-style scale on PM2.5",
+  pm_t: "PM2.5 and noise",
+  pm_cap: `Fine particles (µg/m³) and sound level (dB). Dark dashed: PM2.5 from
+          nearby official stations. Grey dotted: PM2.5 from the CAMS model (an
+          estimate, not a measurement)`,
+  cambios: "Recent status changes",
+  todos: "All CanAirIO sensors",
+  buscar: "Search by name or zone…",
+  th_zona: "Zone",
+  th_ruido: `Noise<span class="u">dB</span>`,
+  th_ultima: "Last reading",
+  leyenda_tabla: `
+        <b>—</b> the node has no such sensor &nbsp;·&nbsp;
+        <b>🚫</b> reading outside the physical range: faulty or uncalibrated
+        sensor, the value is excluded from the analysis
+        <em>(it does not mean high pollution)</em> &nbsp;·&nbsp;
+        <b>∅</b> 0 dB: the node does not measure noise (it is not silence) &nbsp;·&nbsp;
+        <b>&lt;1</b> · <b>≈0</b> a real reading below the sensor's resolution:
+        the node reads 0 (for PM, under 1 µg/m³; for gases, below what its
+        sensor can tell apart)`,
+  aviso_tabla: `
+        ⚠ This table comes from <b>sensors.json</b>, which publishes PM
+        <b>rounded to integers</b> and without PM1, while the zone cards come
+        from <b>state.json</b>, with decimals. The same node can show different
+        numbers in the two places (issue #16). The PM10 column of SPS30 nodes
+        has a specified accuracy of ±25 µg/m³.`,
+  dl_csv: "⬇ Zone history CSV",
+  dl_sens: "⬇ Sensors CSV",
+  contraste: "Comparison with the official reference",
+  leyenda_dq: `
+      <b>rho</b> · Spearman rank correlation between the node and the
+      reference: it only looks at whether the curve moves the same way, not at
+      the values &nbsp;·&nbsp;
+      <b>bias</b> · mean difference as a percentage (positive = the node reads
+      high) &nbsp;·&nbsp;
+      <b>n</b> · comparable hours; below 12 pairs the metric is discarded.
+      <em>Values the backend does not publish are shown as «—», not as zero.</em>`,
+  pie: "Generated automatically from community sensors. Not an official source.",
+};
+(function aplicaIdioma(){
+  document.documentElement.lang = LANG;
+  document.querySelectorAll(".langsel a").forEach(a=>{
+    a.classList.toggle("on", a.dataset.lang === LANG);
+    if(a.dataset.lang === LANG) a.setAttribute("aria-current", "true");
+    a.href = "?lang=" + a.dataset.lang + location.hash;
+  });
+  if(!EN) return;
+  document.title = "Air · CanAirIO monitor by zone";
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const t = I18N_EN[el.dataset.i18n];
+    if(t!=null) el.innerHTML = t;
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=>{
+    const t = I18N_EN[el.dataset.i18nPh];
+    if(t!=null) el.placeholder = t;
+  });
+})();
+
+const ST = {ok:"ok", warning:T("atención","warning"), critical:T("crítico","critical")};
+// Etiquetas de fiabilidad: el motor publica fiable | dudoso | no_fiable
+const CONF_TXT = {fiable:T("fiable","reliable"), dudoso:T("dudoso","doubtful"),
+                  no_fiable:T("no fiable","unreliable")};
 const COL = {ok:"#2e8b57", warning:"#c98a12", critical:"#c0392b"};
 let HISTORY = null, ACTIVE = null, charts = {}, STATE = null;
 let SENSORS = [], SENS_SORT = {k:"geo3", dir:1};
@@ -489,13 +683,13 @@ let RANGES = {};
 // Proveedores de la referencia oficial, tal como los publica el backend en
 // ref_source (history.json y state.json). La cadena es red vasca -> OpenAQ ->
 // EEA; "cams" no es una cabina, es el modelo que se usa cuando no hay ninguna.
-const REF_CORTO = {euskadi:"red vasca", openaq:"OpenAQ", eea:"EEA"};
+const REF_CORTO = {euskadi:T("red vasca","Basque network"), openaq:"OpenAQ", eea:"EEA"};
 
 // Número con coma decimal y 'dec' decimales fijos (1 por defecto); null -> "—".
 function fmtNum(v, dec){
   if(v==null || isNaN(v)) return "—";
   const d = (dec==null ? 1 : dec);
-  return Number(v).toLocaleString("es-ES", {minimumFractionDigits:d, maximumFractionDigits:d});
+  return Number(v).toLocaleString(LOC, {minimumFractionDigits:d, maximumFractionDigits:d});
 }
 // Spearman con rangos medios en los empates. Devuelve null con menos de 3 pares.
 function spearman(a, b){
@@ -559,11 +753,33 @@ function resumenReferencia(pts){
   const pares = a.length;
   return {nHoras: pts.length, nRef, nNodo, fuentes, pares,
           cociente: pares>=12 ? mediana(cocientes) : null,
+          rho: pares>=12 ? spearman(a, b) : null,
+          modelo: resumenModelo(pts)};
+}
+// Lo mismo frente al modelo CAMS (cams_pm25 de history.json, desde la
+// 1.10.5 del motor). CAMS es una estimación con celdas de ~11 km en Europa
+// y ~45 km fuera: orienta en las zonas sin estación, no sustituye a una
+// medida. Va aparte de la referencia oficial y nunca se mezcla con ella.
+function resumenModelo(pts){
+  const a = [], b = [], cocientes = [];
+  let n = 0;
+  for(const p of pts){
+    const m = p.cams_pm25, v = p.pm25;
+    if(m==null) continue;
+    n++;
+    if(v!=null){
+      a.push(v); b.push(m);
+      if(m>0) cocientes.push(v/m);
+    }
+  }
+  const pares = a.length;
+  return {n, pares,
+          cociente: pares>=12 && cocientes.length ? mediana(cocientes) : null,
           rho: pares>=12 ? spearman(a, b) : null};
 }
 
 function fmtTime(iso){
-  try{ return new Date(iso).toLocaleString("es-ES",{day:"2-digit",month:"short",
+  try{ return new Date(iso).toLocaleString(LOC,{day:"2-digit",month:"short",
     hour:"2-digit",minute:"2-digit"}); }catch(e){ return iso; }
 }
 
@@ -581,9 +797,12 @@ const ZERO_BAJO_RESOLUCION = new Set(["pm25","pm10","pm1","no2","o3","nh3","co"]
 // gases la resolución depende del sensor, así que «≈0».
 const PM_ENTEROS = new Set(["pm25","pm10","pm1"]);
 const ceroBajoResolucion = k => PM_ENTEROS.has(k) ? "<1" : "≈0";
-const TITULO_CERO = k => `Lectura real por debajo de la resolución del sensor`
+const TITULO_CERO = k => T(`Lectura real por debajo de la resolución del sensor`
   + (PM_ENTEROS.has(k) ? ` (menos de 1 µg/m³)` : ``)
-  + `. El nodo sí mide esta métrica: si no la midiera, saldría «—».`;
+  + `. El nodo sí mide esta métrica: si no la midiera, saldría «—».`,
+  `Real reading below the sensor's resolution`
+  + (PM_ENTEROS.has(k) ? ` (under 1 µg/m³)` : ``)
+  + `. The node does measure this metric: if it did not, it would show «—».`);
 
 // Horas tras las cuales un nodo se considera obsoleto y se marca aparte.
 const STALE_H = 2;
@@ -654,8 +873,9 @@ async function load(){
     sOk = true;
   }catch(e){
     document.getElementById("zones").innerHTML =
-      '<div class="empty">No hay datos publicados todavía. Vuelve tras el primer ciclo de análisis.</div>';
-    document.getElementById("updated").textContent = "sin datos";
+      `<div class="empty">${T("No hay datos publicados todavía. Vuelve tras el primer ciclo de análisis.",
+        "No data published yet. Come back after the first analysis cycle.")}</div>`;
+    document.getElementById("updated").textContent = T("sin datos", "no data");
   }
   try{
     const h = await fetch("data/history.json",{cache:"no-store"}).then(r=>{
@@ -666,7 +886,7 @@ async function load(){
     if(sOk) drawCharts();
   }catch(e){
     document.getElementById("timeline").innerHTML =
-      '<div class="empty">Histórico aún no disponible.</div>';
+      `<div class="empty">${T("Histórico aún no disponible.", "History not available yet.")}</div>`;
   }
   try{
     const sn = await fetch("data/sensors.json",{cache:"no-store"}).then(r=>{
@@ -678,16 +898,18 @@ async function load(){
     if(window.L && STATE) renderMap(STATE);
   }catch(e){
     document.getElementById("sensBody").innerHTML =
-      '<tr><td colspan="11" class="empty">Listado de sensores aún no disponible.</td></tr>';
+      `<tr><td colspan="11" class="empty">${T("Listado de sensores aún no disponible.",
+        "Sensor list not available yet.")}</td></tr>`;
   }
 }
 
 function renderState(s){
-  document.getElementById("updated").textContent = "actualizado " + fmtTime(s.generated_at);
+  document.getElementById("updated").textContent = T("actualizado ", "updated ") + fmtTime(s.generated_at);
   if(s.meta && s.meta.source)
-    document.getElementById("meta").textContent = "fuente: " + s.meta.source;
+    document.getElementById("meta").textContent = T("fuente: ", "source: ") + s.meta.source;
   const host = document.getElementById("zones");
-  if(!s.zones || !s.zones.length){ host.innerHTML='<div class="empty">Sin zonas activas.</div>'; return; }
+  if(!s.zones || !s.zones.length){
+    host.innerHTML = `<div class="empty">${T("Sin zonas activas.", "No active zones.")}</div>`; return; }
   host.innerHTML = s.zones.map(z=>{
     const st = z.status in ST ? z.status : "ok";
     // Un 0 de PM o gas es una lectura bajo la resolución: se escribe igual
@@ -709,7 +931,7 @@ function renderState(s){
       const q = metricConf(z, k) || {};
       const det = [q.rho!=null ? `rho ${fmtRho(q.rho)}` : null,
                    q.n!=null ? `${q.n} h` : null].filter(Boolean).join(", ");
-      return `<span class="conf ${c}" title="Fiabilidad frente a la referencia de esta zona: ${c}${det?` (${det})`:""}"></span>`; };
+      return `<span class="conf ${c}" title="${T("Fiabilidad frente a la referencia de esta zona", "Reliability against this zone's reference")}: ${CONF_TXT[c]||c}${det?` (${det})`:""}"></span>`; };
     // Fiabilidad numérica. El backend publica la etiqueta en `confidence` y
     // los factores de corrección en dos sitios distintos: `pm25_corr_factor`
     // a nivel de zona y `sensors[].pm_corrections[k].factor` a nivel de nodo.
@@ -738,10 +960,11 @@ function renderState(s){
       const q = metricConf(z, k) || {};
       const biasExp = (q.bias_pct!=null && !isNaN(q.bias_pct)) ? Number(q.bias_pct) : null;
       const bias = biasExp!=null ? biasExp : factorToBias(f);
-      const deDonde = biasExp!=null ? "sesgo de la comparación con la referencia"
-                    : (f!=null ? "sesgo deducido del factor (1/factor − 1)" : "");
-      return `<span class="confdetail" title="rho: correlación de rangos con la referencia · sesgo: diferencia media en %${deDonde?` (${deDonde})`:""} · n: horas comparables">`
-        + `rho <b>${fmtRho(q.rho)}</b> · sesgo <b class="${biasClass(bias)}">${fmtBias(bias)}</b> · n ${fmtN(q.n)}`
+      const deDonde = biasExp!=null ? T("sesgo de la comparación con la referencia", "bias from the comparison with the reference")
+                    : (f!=null ? T("sesgo deducido del factor (1/factor − 1)", "bias derived from the factor (1/factor − 1)") : "");
+      return `<span class="confdetail" title="${T("rho: correlación de rangos con la referencia · sesgo: diferencia media en %",
+                                                  "rho: rank correlation with the reference · bias: mean difference in %")}${deDonde?` (${deDonde})`:""} · n: ${T("horas comparables", "comparable hours")}">`
+        + `rho <b>${fmtRho(q.rho)}</b> · ${T("sesgo", "bias")} <b class="${biasClass(bias)}">${fmtBias(bias)}</b> · n ${fmtN(q.n)}`
         + (f!=null?` · factor ×${fmtFactor(f)}`:"")
         + `</span>`;
     };
@@ -754,7 +977,7 @@ function renderState(s){
     const sensors = z.sensors || [];
     const sensorsHtml = sensors.length ? `
       <details class="sensors">
-        <summary>${sensors.length} ${sensors.length===1?"sensor":"sensores"} en esta zona · ver detalle</summary>
+        <summary>${sensors.length} ${sensors.length===1?"sensor":T("sensores","sensors")} ${T("en esta zona · ver detalle", "in this zone · see details")}</summary>
         <div class="sensorgrid">${sensors.map(se=>renderSensorBlock(se, z)).join("")}</div>
       </details>` : "";
     return `<div class="card ${st}">
@@ -762,48 +985,48 @@ function renderState(s){
         <span class="badge ${st}">${ST[st]||st}</span></div>
       <div class="row" style="margin-top:12px;align-items:flex-end">
         <div><div class="metric"><span class="k">AQI</span>
-          <span class="aqi" style="color:${aqiMissing?"var(--muted)":COL[st]}">${aqiMissing?"sin dato":z.aqi}</span></div></div>
+          <span class="aqi" style="color:${aqiMissing?"var(--muted)":COL[st]}">${aqiMissing?T("sin dato","no data"):z.aqi}</span></div></div>
         <div class="metrics" style="margin:0;flex:1;margin-left:18px">
           <div class="metric"><span class="k">PM2.5${cf("pm25")}</span><span class="v">${m("pm25"," µg")}</span></div>
-          <div class="metric"><span class="k">Ruido</span><span class="v">${m("noise_db"," dB")}</span></div>
+          <div class="metric"><span class="k">${T("Ruido","Noise")}</span><span class="v">${m("noise_db"," dB")}</span></div>
           <div class="metric"><span class="k">NO₂${cf("no2")}</span><span class="v">${m("no2"," µg")}</span></div>
-          <div class="metric"><span class="k">Viento<span class="src">modelo 10 m</span></span><span class="v">${m("wind_kmh"," km/h")}${z.wind_dir_txt?` <span style="font-size:.85em;color:var(--muted)">${z.wind_dir_txt}</span>`:""}</span></div>
+          <div class="metric"><span class="k">${T("Viento","Wind")}<span class="src">${T("modelo 10 m","model, 10 m")}</span></span><span class="v">${m("wind_kmh"," km/h")}${z.wind_dir_txt?` <span style="font-size:.85em;color:var(--muted)">${tx(z,"wind_dir_txt")}</span>`:""}</span></div>
         </div></div>
         ${(z.confidence&&Object.values(z.confidence).some(v=>v))?`<div class="confrows">
         ${["pm25","pm10","no2","o3"].filter(k=>(z.confidence||{})[k]).map(k=>
          `<div class="confrow"><span class="ck">${({pm25:"PM2.5",pm10:"PM10",no2:"NO₂",o3:"O₃"})[k]}</span>`
-         + `<span class="conf ${z.confidence[k]}"></span> ${z.confidence[k]} ${confNum(k)}</div>`).join("")}
+         + `<span class="conf ${z.confidence[k]}"></span> ${CONF_TXT[z.confidence[k]]||z.confidence[k]} ${confNum(k)}</div>`).join("")}
         </div>`:""}
-        ${z.alerts?`<div class="alerts">⚠ ${z.alerts}</div>`:""}
-      ${z.prediction?`<div class="note">${z.prediction}</div>`:""}
+        ${z.alerts?`<div class="alerts">⚠ ${tx(z,"alerts")}</div>`:""}
+      ${z.prediction?`<div class="note">${tx(z,"prediction")}</div>`:""}
       ${(()=>{
         const n=z.weather_now||{};
         const parts=[];
-        if(n.weather_icon&&n.weather_desc) parts.push(n.weather_icon+' '+n.weather_desc);
+        if(n.weather_icon&&n.weather_desc) parts.push(n.weather_icon+' '+tx(n,"weather_desc"));
         if(n.temperature_c!=null) parts.push(n.temperature_c+'°C');
         if(n.cloud_cover_pct!=null) parts.push('☁ '+n.cloud_cover_pct+'%');
         if(n.visibility_km!=null) parts.push('👁 '+n.visibility_km+' km');
         if(n.uv_index!=null&&n.uv_index>0) parts.push('UV '+n.uv_index);
-        if(n.snow_next12h) parts.push('❄️ '+n.snow_next12h+' cm prev.');
+        if(n.snow_next12h) parts.push('❄️ '+n.snow_next12h+T(' cm prev.',' cm fcst.'));
         return parts.length?`<div class="note meteo">${parts.join(' · ')}</div>`:"";
       })()}
-      ${z.rose_note?`<div class="note">🧭 ${z.rose_note}</div>`:""}
+      ${z.rose_note?`<div class="note">🧭 ${tx(z,"rose_note")}</div>`:""}
       ${rosaBloque(z)}
-      ${z.peer_notes?`<div class="alerts">⚠ Consenso entre sensores: ${z.peer_notes}</div>`:""}
+      ${z.peer_notes?`<div class="alerts">⚠ ${T("Consenso entre sensores","Consensus between sensors")}: ${tx(z,"peer_notes")}</div>`:""}
       ${(()=>{
         const ep = z.episodes;
         if(!ep || !ep.length) return "";
-        const labels = {"db":"Ruido","pm25":"PM2.5","pm10":"PM10","no2":"NO₂"};
-        return ep.map(e=>`<div class="ep-alert">🔴 Episodio sostenido de ${labels[e.metric]||e.metric}: ${e.duration_h}h · pico ${e.peak} · media ${e.mean}</div>`).join("");
+        const labels = {"db":T("Ruido","Noise"),"pm25":"PM2.5","pm10":"PM10","no2":"NO₂"};
+        return ep.map(e=>`<div class="ep-alert">🔴 ${T("Episodio sostenido de","Sustained episode of")} ${labels[e.metric]||e.metric}: ${e.duration_h}h · ${T("pico","peak")} ${e.peak} · ${T("media","mean")} ${e.mean}</div>`).join("");
       })()}
       ${(()=>{
         const ec = z.env_correlations;
         if(!ec) return "";
         const notes = [];
         if(ec.pm25_vs_rain && ec.pm25_vs_rain.p_value < 0.05)
-          notes.push(`🌧️ ${ec.pm25_vs_rain.note}`);
+          notes.push(`🌧️ ${tx(ec.pm25_vs_rain,"note")}`);
         if(ec.pm25_vs_pressure_trend && ec.pm25_vs_pressure_trend.p_value < 0.05)
-          notes.push(`📈 ${ec.pm25_vs_pressure_trend.note}`);
+          notes.push(`📈 ${tx(ec.pm25_vs_pressure_trend,"note")}`);
         return notes.map(n=>`<div class="note">${n}</div>`).join("");
       })()}
       ${(()=>{
@@ -811,30 +1034,30 @@ function renderState(s){
         if(!cq || !cq.pm25) return "";
         const pm = cq.pm25;
         return `<div class="caqi-badge" style="background:${pm.color}20;border-left:3px solid ${pm.color};padding:4px 8px;border-radius:6px;font-size:.78rem;margin-top:6px">
-          CAQI <b style="color:${pm.color}">${pm.label}</b> · PM2.5 media ${pm.value} µg/m³</div>`;
+          CAQI <b style="color:${pm.color}">${tx(pm,"label")}</b> · ${T("PM2.5 media","PM2.5 mean")} ${pm.value} µg/m³</div>`;
       })()}
       ${(()=>{
         // Contra qué se ha validado esta zona. La leyenda decía siempre
         // "vs CAMS" y eso ya es falso: la mayoría se valida contra cabinas
         // oficiales reales (red vasca u OpenAQ), que es mejor referencia.
         const FUENTE = {
-          euskadi: {ico:"🏛️", txt:"red oficial vasca"},
-          openaq:  {ico:"🏛️", txt:"estaciones oficiales (OpenAQ)"},
-          eea:     {ico:"🏛️", txt:"estaciones oficiales europeas (EEA)"},
-          cams:    {ico:"🛰️", txt:"modelo CAMS·Copernicus"}
+          euskadi: {ico:"🏛️", txt:T("red oficial vasca","the Basque official network")},
+          openaq:  {ico:"🏛️", txt:T("estaciones oficiales (OpenAQ)","official stations (OpenAQ)")},
+          eea:     {ico:"🏛️", txt:T("estaciones oficiales europeas (EEA)","European official stations (EEA)")},
+          cams:    {ico:"🛰️", txt:T("modelo CAMS·Copernicus","the CAMS·Copernicus model")}
         };
         const f = FUENTE[z.ref_source] || FUENTE.cams;
         const est = (z.ref_stations||"").trim();
-        return `<div class="note refsrc" data-z="${z.geo3}">${f.ico} Validado contra ${f.txt}`
+        return `<div class="note refsrc" data-z="${z.geo3}">${f.ico} ${T("Validado contra","Validated against")} ${f.txt}`
           + (est?`: <b>${est}</b>`:"")
-          + (z.ref_source==="cams"?` <span class="sincab" style="color:var(--muted)">(sin cabina a menos de 25 km)</span>`:"")
+          + (z.ref_source==="cams"?` <span class="sincab" style="color:var(--muted)">${T("(sin cabina a menos de 25 km)","(no official station within 25 km)")}</span>`:"")
           + `</div>`;
       })()}
       ${hasConf?`<div class="conflegend">
-        <span><span class="conf fiable"></span>fiable</span>
-        <span><span class="conf dudoso"></span>dudoso</span>
-        <span><span class="conf no_fiable"></span>no fiable</span>
-        <span style="margin-left:auto">mejor referencia disponible</span></div>`:""}
+        <span><span class="conf fiable"></span>${CONF_TXT.fiable}</span>
+        <span><span class="conf dudoso"></span>${CONF_TXT.dudoso}</span>
+        <span><span class="conf no_fiable"></span>${CONF_TXT.no_fiable}</span>
+        <span style="margin-left:auto">${T("mejor referencia disponible","best reference available")}</span></div>`:""}
       ${aerosolesBloque(z)}
       ${sensorsHtml}
     </div>`;
@@ -851,7 +1074,7 @@ function renderState(s){
 function renderSensorBlock(se, z){
   const st = se.status in ST ? se.status : "ok";
   const fmt = (x)=> (x==null?"—":(Math.round(x*10)/10));
-  const confDot = (c)=> c?`<span class="conf ${c}" title="${c}"></span>`:"";
+  const confDot = (c)=> c?`<span class="conf ${c}" title="${CONF_TXT[c]||c}"></span>`:"";
   // orden de preferencia; las demás métricas se añaden después
   const order = ["pm25","pm10","pm1","no2","o3","nh3","co","co2","db","tmp","hum","prs"];
   const metrics = se.metrics || {};
@@ -867,15 +1090,17 @@ function renderSensorBlock(se, z){
   const cells = keys.map(k=>{
     const mt = metrics[k];
     // etiqueta corta: quita la unidad entre paréntesis para el encabezado
-    const short = (mt.label||k).replace(/\s*\(.*\)/,"");
+    const short = (tx(mt,"label")||k).replace(/\s*\(.*\)/,"");
     let extra = "";
     if(k==="tmp" && mt.value!=null && modelTmp!=null){
       const d = mt.value - modelTmp;
       const warn = Math.abs(d) >= 5;
-      extra = `<span class="tdelta${warn?" warn":""}" title="Diferencia entre el sensor y la temperatura del modelo Open-Meteo en esta zona. Una diferencia grande sugiere sensor al sol, en recinto cerrado o junto a una fuente de calor.">Δ ${d>=0?"+":"−"}${Math.abs(d).toFixed(1)} vs modelo${warn?" ⚠":""}</span>`;
+      extra = `<span class="tdelta${warn?" warn":""}" title="${T("Diferencia entre el sensor y la temperatura del modelo Open-Meteo en esta zona. Una diferencia grande sugiere sensor al sol, en recinto cerrado o junto a una fuente de calor.",
+        "Difference between the sensor and the Open-Meteo model temperature for this zone. A large difference suggests a sensor in the sun, indoors or next to a heat source.")}">Δ ${d>=0?"+":"−"}${Math.abs(d).toFixed(1)} ${T("vs modelo","vs model")}${warn?" ⚠":""}</span>`;
     }
     if(k==="co2" && mt.value!=null && mt.value < 400){
-      extra = `<span class="tdelta warn" title="Por debajo del fondo atmosférico (~420 ppm en 2026). Al aire libre este valor es imposible: el sensor NDIR está sin calibrar.">⚠ bajo el fondo (~420)</span>`;
+      extra = `<span class="tdelta warn" title="${T("Por debajo del fondo atmosférico (~420 ppm en 2026). Al aire libre este valor es imposible: el sensor NDIR está sin calibrar.",
+        "Below the atmospheric background (~420 ppm in 2026). Outdoors this value is impossible: the NDIR sensor is uncalibrated.")}">⚠ ${T("bajo el fondo (~420)","below background (~420)")}</span>`;
     }
     return `<span class="sm">${short}${confDot(mt.confidence)} <b>${fmt(mt.value)}</b>${extra}</span>`;
   }).join("");
@@ -888,10 +1113,10 @@ function renderSensorBlock(se, z){
       <span class="sm">AQI <b style="color:${COL[st]}">${se.aqi??"—"}</b></span>
       ${cells}
     </div>
-    ${se.alerts?`<div class="salert">⚠ ${se.alerts}</div>`:""}
-    ${se.trend?`<div class="snote">${se.trend}</div>`:""}
-    ${se.prediction?`<div class="snote">${se.prediction}</div>`:""}
-    ${se.data_quality_note?`<div class="sqnote">${se.data_quality_note}</div>`:""}
+    ${se.alerts?`<div class="salert">⚠ ${tx(se,"alerts")}</div>`:""}
+    ${se.trend?`<div class="snote">${tx(se,"trend")}</div>`:""}
+    ${se.prediction?`<div class="snote">${tx(se,"prediction")}</div>`:""}
+    ${se.data_quality_note?`<div class="sqnote">${tx(se,"data_quality_note")}</div>`:""}
     ${(()=>{
       // UNA sola corrección por métrica. La jerarquía la decide el análisis:
       // cabina oficial > fórmula de humedad > ninguna. Antes se mostraba la de
@@ -902,11 +1127,11 @@ function renderSensorBlock(se, z){
       for(const k of ["pm25","pm10"]){
         const c = pc[k]; if(!c || c.applied_value==null) continue;
         const ico = c.applied==="factor_referencia" ? "🎯" : "💧";
-        out.push(`<div class="snote">${ico} ${LBL[k]} corregido: <b>${c.applied_value} µg/m³</b>`
-          + (c.raw_last!=null?` (crudo ${c.raw_last})`:"")
-          + `<span class="cbasis">${c.applied_note||""}</span></div>`);
+        out.push(`<div class="snote">${ico} ${LBL[k]} ${T("corregido","corrected")}: <b>${c.applied_value} µg/m³</b>`
+          + (c.raw_last!=null?` (${T("crudo","raw")} ${c.raw_last})`:"")
+          + `<span class="cbasis">${tx(c,"applied_note")||""}</span></div>`);
         if(c.malm_consistent===false && c.malm_conflict_note)
-          out.push(`<div class="sqnote">💧 ${c.malm_conflict_note}</div>`);
+          out.push(`<div class="sqnote">💧 ${tx(c,"malm_conflict_note")}</div>`);
       }
       return out.join("");
     })()}
@@ -914,13 +1139,16 @@ function renderSensorBlock(se, z){
       // Métricas que el nodo envía pero que no se pueden analizar. Antes
       // desaparecían sin explicación.
       const dm = se.discarded_metrics || {};
-      const LBL = {nh3:"NH₃", no2:"NO₂", o3:"O₃", co:"CO", pm25:"PM2.5", pm10:"PM10", db:"Ruido"};
+      const LBL = {nh3:"NH₃", no2:"NO₂", o3:"O₃", co:"CO", pm25:"PM2.5", pm10:"PM10", db:T("Ruido","Noise")};
+      const MOTIVO = {fuera_de_rango_fisico:T("fuera del rango físico","outside the physical range"),
+                      pocos_datos_tras_limpieza:T("pocos datos tras la limpieza","too few points after cleaning"),
+                      sin_datos:T("sin datos","no data")};
       return Object.entries(dm).map(([k,d])=>
-        `<div class="sqnote">🚫 ${LBL[k]||k.toUpperCase()} sin usar: ${d.note||d.reason||""}</div>`
+        `<div class="sqnote">🚫 ${LBL[k]||k.toUpperCase()} ${T("sin usar","not used")}: ${tx(d,"note")||MOTIVO[d.reason]||d.reason||""}</div>`
       ).join("");
     })()}
     ${(()=>{const d=Object.entries(se.peer_check||{}).filter(([k,v])=>v==="divergente").map(([k])=>k.toUpperCase());
-      return d.length?`<div class="salert">⚠ Diverge del consenso local: ${d.join(", ")}</div>`:"";})()}
+      return d.length?`<div class="salert">⚠ ${T("Diverge del consenso local","Diverges from the local consensus")}: ${d.join(", ")}</div>`:"";})()}
   </div>`;
 }
 
@@ -937,7 +1165,8 @@ function ajustaTarjetasSinCabina(){
   }
   document.querySelectorAll(".refsrc[data-z] .sincab").forEach(el=>{
     const f = fuentes[el.closest(".refsrc").dataset.z];
-    if(f) el.textContent = `(hay referencia oficial de PM2.5, ${[...f].join(", ")}, pero los nodos no se han podido comparar con ella; ver «Evolución»)`;
+    if(f) el.textContent = T(`(hay referencia oficial de PM2.5, ${[...f].join(", ")}, pero los nodos no se han podido comparar con ella; ver «Evolución»)`,
+      `(there is an official PM2.5 reference, ${[...f].join(", ")}, but the nodes could not be compared with it; see «Over time»)`);
   });
 }
 
@@ -967,7 +1196,7 @@ function drawCharts(){
   // Un AQI 0 con pm25 null es un centinela, no una medida: se pinta como
   // hueco para que la línea no baje a cero y sugiera aire perfecto.
   const aqiData = pts.map(p => (p.pm25==null ? null : p.aqi));
-  const baseOpts = {responsive:true,maintainAspectRatio:false,
+  const baseOpts = {responsive:true,maintainAspectRatio:false,locale:LOC,
     interaction:{intersect:false,mode:"index"},
     scales:{x:{ticks:{maxTicksLimit:6,font:{family:"JetBrains Mono",size:10}},grid:{display:false}},
             y:{beginAtZero:true,ticks:{font:{family:"JetBrains Mono",size:10}},grid:{color:"#e6edf0"}}},
@@ -985,37 +1214,55 @@ function drawCharts(){
   const ref = resumenReferencia(pts);
   const nombresRef = Object.keys(ref.fuentes).map(f=>REF_CORTO[f]||f);
   const dsPm = [
-    {label:"PM2.5 nodos µg/m³",data:pts.map(p=>p.pm25),borderColor:"#c0392b",
+    {label:T("PM2.5 nodos µg/m³","PM2.5 nodes µg/m³"),data:pts.map(p=>p.pm25),borderColor:"#c0392b",
       backgroundColor:"rgba(192,57,43,.10)",fill:true,tension:.3,pointRadius:0,borderWidth:2,yAxisID:"y",
-      _unidad:"µg/m³"}];
+      _unidad:"µg/m³", _nombre:T("PM2.5 nodos","PM2.5 nodes")}];
   if(ref.nRef){
     // La referencia va en el mismo eje que los nodos (mismas unidades) y sin
     // unir huecos: una hora sin cabina queda en blanco, no interpolada.
-    dsPm.push({label:`PM2.5 oficial µg/m³ · ${nombresRef.join(", ")}`,
+    dsPm.push({label:`${T("PM2.5 oficial","PM2.5 official")} µg/m³ · ${nombresRef.join(", ")}`,
       data:pts.map(p=>p.ref_pm25==null ? null : p.ref_pm25),
       borderColor:"#16324f",borderDash:[5,4],borderWidth:1.6,fill:false,
       tension:.3,pointRadius:0,spanGaps:false,yAxisID:"y",
-      _unidad:"µg/m³", _nombre:"PM2.5 oficial",
+      _unidad:"µg/m³", _nombre:T("PM2.5 oficial","PM2.5 official"),
       _fuente:pts.map(p=>p.ref_source), _n:pts.map(p=>p.ref_n)});
   }
-  dsPm.push({label:"Ruido dB",data:pts.map(p=>p.noise_db),borderColor:"#c98a12",
-    tension:.3,pointRadius:0,borderWidth:2,yAxisID:"y1",_unidad:"dB",_nombre:"Ruido"});
-  ref.recorte = recorteEje(pts.map(p=>p.pm25).concat(pts.map(p=>p.ref_pm25)));
+  if(ref.modelo.n){
+    // Modelo CAMS: gris y punteado, más fino que la oficial, para que no se
+    // confunda con una medida. Donde ya hay estación oficial sale oculto (se
+    // activa pulsando en la leyenda); donde no la hay, es la única
+    // referencia y se ve desde el principio.
+    dsPm.push({label:T("PM2.5 CAMS (modelo) µg/m³","PM2.5 CAMS (model) µg/m³"),
+      data:pts.map(p=>p.cams_pm25==null ? null : p.cams_pm25),
+      borderColor:"#6b7780",borderDash:[2,3],borderWidth:1.6,fill:false,
+      tension:.3,pointRadius:0,spanGaps:false,yAxisID:"y",hidden:ref.nRef>0,
+      _unidad:"µg/m³", _nombre:T("PM2.5 CAMS (modelo)","PM2.5 CAMS (model)")});
+  }
+  dsPm.push({label:T("Ruido dB","Noise dB"),data:pts.map(p=>p.noise_db),borderColor:"#c98a12",
+    tension:.3,pointRadius:0,borderWidth:2,yAxisID:"y1",_unidad:"dB",_nombre:T("Ruido","Noise")});
+  // El modelo entra en el corte solo si se ve de entrada (zonas sin
+  // estación oficial): una serie oculta no debe decidir la escala.
+  const camsVisible = ref.modelo.n && !ref.nRef;
+  ref.recorte = recorteEje(pts.map(p=>p.pm25).concat(pts.map(p=>p.ref_pm25))
+    .concat(camsVisible ? pts.map(p=>p.cams_pm25) : []));
   if(ref.recorte){
     opt2.scales.y.max = ref.recorte.tope;
     const top = arr=>Math.max(-Infinity, ...arr.filter(x=>x!=null));
-    ref.recorte.donde = [top(pts.map(p=>p.pm25)) > ref.recorte.tope ? "los nodos" : null,
-                         top(pts.map(p=>p.ref_pm25)) > ref.recorte.tope ? "la referencia" : null]
-                        .filter(Boolean).join(" y ");
+    const donde = [top(pts.map(p=>p.pm25)) > ref.recorte.tope ? T("los nodos","the nodes") : null,
+                   top(pts.map(p=>p.ref_pm25)) > ref.recorte.tope ? T("la referencia","the reference") : null,
+                   camsVisible && top(pts.map(p=>p.cams_pm25)) > ref.recorte.tope
+                     ? T("el modelo CAMS","the CAMS model") : null].filter(Boolean);
+    ref.recorte.donde = donde.length > 1
+      ? donde.slice(0,-1).join(", ") + T(" y "," and ") + donde[donde.length-1] : donde.join("");
   }
   opt2.plugins.tooltip = {callbacks:{label(ctx){
     const v = ctx.parsed.y;
     if(v==null) return null;
     const ds = ctx.dataset;
-    let t = `${ds._nombre||"PM2.5 nodos"}: ${fmtNum(v,1)} ${ds._unidad||""}`;
+    let t = `${ds._nombre||ds.label}: ${fmtNum(v,1)} ${ds._unidad||""}`;
     if(ds._fuente){
       const f = ds._fuente[ctx.dataIndex], n = ds._n[ctx.dataIndex];
-      t += ` · ${REF_CORTO[f]||f||"?"}` + (n>1 ? ` (${n} proveedores con dato)` : "");
+      t += ` · ${REF_CORTO[f]||f||"?"}` + (n>1 ? ` (${n} ${T("proveedores con dato","providers with data")})` : "");
     }
     return t;
   }}};
@@ -1027,34 +1274,70 @@ function drawCharts(){
 
 // Nota bajo la gráfica: cuántas horas tienen referencia oficial, de quién, y
 // cómo se comparan los nodos con ella en las horas con los dos datos.
+// rho de la nota, con coma decimal como el resto de la nota
+const rhoNota = r => r==null ? "—" : (r>=0?"+":"−") + fmtNum(Math.abs(r),2);
 function renderRefCap(ref){
   const host = document.getElementById("refCap");
   if(!host) return;
   const zona = (STATE?.zones||[]).find(z=>z.geo3===ACTIVE) || {};
-  const corte = ref.recorte
-    ? ` Eje de PM2.5 cortado en ${ref.recorte.tope} µg/m³: hay picos de hasta`
-      + ` ${fmtNum(ref.recorte.pico,0)} µg/m³ en ${ref.recorte.donde} (el valor real sale al señalar la hora).`
-    : "";
+  const corte = !ref.recorte ? "" : T(
+      ` Eje de PM2.5 cortado en ${ref.recorte.tope} µg/m³: hay picos de hasta`
+      + ` ${fmtNum(ref.recorte.pico,0)} µg/m³ en ${ref.recorte.donde} (el valor real sale al señalar la hora).`,
+      ` PM2.5 axis cut at ${ref.recorte.tope} µg/m³: there are peaks of up to`
+      + ` ${fmtNum(ref.recorte.pico,0)} µg/m³ in ${ref.recorte.donde} (point at the hour to see the real value).`);
+  const dias = HISTORY?.days||30;
+  const md = ref.modelo;
   if(!ref.nRef){
-    host.innerHTML = `Sin referencia oficial de PM2.5 en estos ${HISTORY?.days||30} días`
+    let t = T(`Sin referencia oficial de PM2.5 en estos ${dias} días`
       + (zona.ref_source==="cams"
          ? ": no hay estación oficial a menos de 25 km y la zona se valida contra el modelo CAMS."
-         : ".") + corte;
+         : "."),
+      `No official PM2.5 reference in these ${dias} days`
+      + (zona.ref_source==="cams"
+         ? ": there is no official station within 25 km and the zone is validated against the CAMS model."
+         : "."));
+    if(md.n){
+      t += T(` La punteada gris es el PM2.5 que estima CAMS en ${md.n} de ${ref.nHoras} h:`
+        + ` un modelo con celdas de ~11 km en Europa y ~45 km fuera, que orienta pero no mide.`,
+        ` The grey dotted line is the PM2.5 estimated by CAMS in ${md.n} of ${ref.nHoras} h:`
+        + ` a model with cells of ~11 km in Europe and ~45 km elsewhere, a guide rather than a measurement.`);
+      if(ref.nNodo && md.pares >= 12){
+        t += T(` En las <b>${md.pares} h</b> con los dos datos, nodo/CAMS da una mediana de`
+          + ` <b>×${fmtNum(md.cociente,2)}</b> y la correlación de Spearman es <b>${rhoNota(md.rho)}</b>`
+          + ` (${dias} días, valores sin corregir).`,
+          ` Over the <b>${md.pares} h</b> with both values, node/CAMS has a median of`
+          + ` <b>×${fmtNum(md.cociente,2)}</b> and the Spearman correlation is <b>${rhoNota(md.rho)}</b>`
+          + ` (${dias} days, uncorrected values).`);
+      }else if(ref.nNodo){
+        t += T(` Solo ${md.pares} h con los dos datos: pocas para compararlos (mínimo 12).`,
+               ` Only ${md.pares} h with both values: too few to compare them (minimum 12).`);
+      }
+    }
+    host.innerHTML = t + corte;
     return;
   }
   const porFuente = Object.entries(ref.fuentes)
     .sort((p,q)=>q[1]-p[1])
     .map(([f,n])=>`${REF_CORTO[f]||f} ${n} h`).join(", ");
-  let t = `Referencia oficial en <b>${ref.nRef} de ${ref.nHoras} h</b> (${porFuente}).`;
+  let t = T(`Referencia oficial en <b>${ref.nRef} de ${ref.nHoras} h</b> (${porFuente}).`,
+            `Official reference in <b>${ref.nRef} of ${ref.nHoras} h</b> (${porFuente}).`);
   if(!ref.nNodo){
-    t += " Los nodos de esta zona no publican PM2.5: solo se ve la referencia.";
+    t += T(" Los nodos de esta zona no publican PM2.5: solo se ve la referencia.",
+           " The nodes in this zone do not publish PM2.5: only the reference is shown.");
   }else if(ref.pares < 12){
-    t += ` Solo ${ref.pares} h con los dos datos: pocas para compararlos (mínimo 12).`;
+    t += T(` Solo ${ref.pares} h con los dos datos: pocas para compararlos (mínimo 12).`,
+           ` Only ${ref.pares} h with both values: too few to compare them (minimum 12).`);
   }else{
-    const rho = ref.rho==null ? "—" : (ref.rho>=0?"+":"−") + fmtNum(Math.abs(ref.rho),2);
-    t += ` En las <b>${ref.pares} h</b> con los dos datos, nodo/oficial da una mediana de`
-      + ` <b>×${fmtNum(ref.cociente,2)}</b> y la correlación de Spearman es <b>${rho}</b>`
-      + ` (${HISTORY?.days||30} días, valores sin corregir).`;
+    t += T(` En las <b>${ref.pares} h</b> con los dos datos, nodo/oficial da una mediana de`
+      + ` <b>×${fmtNum(ref.cociente,2)}</b> y la correlación de Spearman es <b>${rhoNota(ref.rho)}</b>`
+      + ` (${dias} días, valores sin corregir).`,
+      ` Over the <b>${ref.pares} h</b> with both values, node/official has a median of`
+      + ` <b>×${fmtNum(ref.cociente,2)}</b> and the Spearman correlation is <b>${rhoNota(ref.rho)}</b>`
+      + ` (${dias} days, uncorrected values).`);
+  }
+  if(md.n){
+    t += T(" El modelo CAMS (punteada gris) está oculto: se muestra pulsando su nombre en la leyenda.",
+           " The CAMS model (grey dotted) is hidden: click its name in the legend to show it.");
   }
   host.innerHTML = t + corte;
 }
@@ -1072,10 +1355,11 @@ function renderTimeline(h){
     }
     seen[p.geo3]=st;
   }
-  if(!events.length){ host.innerHTML='<div class="empty">Sin cambios de estado en el periodo.</div>'; return; }
+  if(!events.length){
+    host.innerHTML = `<div class="empty">${T("Sin cambios de estado en el periodo.","No status changes in the period.")}</div>`; return; }
   host.innerHTML = events.slice(0,20).map(e=>`
     <div class="ev ${e.to}"><time>${fmtTime(e.t)}</time>
-      <div class="txt"><b>${e.geo3}</b> pasó de ${ST[e.from]||e.from} a <b>${ST[e.to]||e.to}</b></div></div>`).join("");
+      <div class="txt"><b>${e.geo3}</b> ${T("pasó de","went from")} ${ST[e.from]||e.from} ${T("a","to")} <b>${ST[e.to]||e.to}</b></div></div>`).join("");
 }
 
 function renderSensors(){
@@ -1094,8 +1378,8 @@ function renderSensors(){
     return String(x).localeCompare(String(y))*dir;
   });
   document.getElementById("sensCount").textContent =
-    rows.length + (rows.length===1?" sensor":" sensores") +
-    (q?` (de ${SENSORS.length})`:"");
+    rows.length + (rows.length===1?" sensor":T(" sensores"," sensors")) +
+    (q?` (${T("de","of")} ${SENSORS.length})`:"");
   const cell = (s,k) => {
     const v = s[k];
     if(v==null) return '<td class="num">—</td>';
@@ -1105,17 +1389,21 @@ function renderSensors(){
       // para que la explicación no pueda desfasarse del código.
       const r = (RANGES||{})[k];
       const det = r
-        ? `${v > r[1] ? "por encima" : "por debajo"} del rango físico válido (${r[0]}–${r[1]})`
-        : "fuera del rango físico válido";
-      const t = `Sensor averiado: lee ${v}, ${det}. `
-              + `El dato NO entra en el análisis. No indica contaminación alta.`;
+        ? T(`${v > r[1] ? "por encima" : "por debajo"} del rango físico válido (${r[0]}–${r[1]})`,
+            `${v > r[1] ? "above" : "below"} the valid physical range (${r[0]}–${r[1]})`)
+        : T("fuera del rango físico válido", "outside the valid physical range");
+      const t = T(`Sensor averiado: lee ${v}, ${det}. `
+              + `El dato NO entra en el análisis. No indica contaminación alta.`,
+              `Faulty sensor: it reads ${v}, ${det}. `
+              + `The value is NOT used in the analysis. It does not mean high pollution.`);
       return `<td class="num outrange" title="${t}">${v}`
            + `<span class="oor" aria-label="${t}">🚫</span></td>`;
     }
     // Valor centinela: 0 donde físicamente no puede haberlo (o donde 0 dB
     // no es una medida). Se marca para que no se lea como dato real.
     if(v===0 && ZERO_IS_SENTINEL.has(k)){
-      const t = `0 dB no es una medida posible: el nodo no aporta ruido.`;
+      const t = T(`0 dB no es una medida posible: el nodo no aporta ruido.`,
+                  `0 dB is not a possible measurement: the node does not report noise.`);
       return `<td class="num sentinel" title="${t}">0<span class="mark">∅</span></td>`;
     }
     if(v===0 && ZERO_BAJO_RESOLUCION.has(k)){
@@ -1137,10 +1425,11 @@ function renderSensors(){
         const h = hoursSince(s.last_time);
         if(h==null) return "";
         if(h <= STALE_H) return "";
-        return `<span class="stale-tag" title="El nodo no reporta desde hace ${h.toFixed(1)} h; sus valores no deberían contar en las medias de zona">⏳ ${h<24?h.toFixed(0)+" h":(h/24).toFixed(1)+" d"}</span>`;
+        return `<span class="stale-tag" title="${T(`El nodo no reporta desde hace ${h.toFixed(1)} h; sus valores no deberían contar en las medias de zona`,
+          `The node has not reported for ${h.toFixed(1)} h; its values should not count in the zone averages`)}">⏳ ${h<24?h.toFixed(0)+" h":(h/24).toFixed(1)+" d"}</span>`;
       })()}</td>
     </tr>`).join("") :
-    '<tr><td colspan="11" class="empty">Sin coincidencias.</td></tr>';
+    `<tr><td colspan="11" class="empty">${T("Sin coincidencias.","No matches.")}</td></tr>`;
 }
 
 // búsqueda y ordenación
@@ -1163,11 +1452,13 @@ function renderDataQuality(s){
   const host = document.getElementById("dq");
   if(!host) return;
   if(!s || !s.zones || !s.zones.length){
-    host.innerHTML = '<div class="empty">Sin datos de contraste todavía.</div>'; return;
+    host.innerHTML = `<div class="empty">${T("Sin datos de contraste todavía.","No comparison data yet.")}</div>`; return;
   }
-  const M = {pm25:"PM2.5", pm10:"PM10", no2:"NO₂", o3:"O₃", nh3:"NH₃", co:"CO", db:"Ruido"};
-  const FUENTE = {euskadi:"red oficial vasca", openaq:"estaciones oficiales (OpenAQ)",
-                  eea:"estaciones oficiales europeas (EEA)", cams:"modelo CAMS·Copernicus"};
+  const M = {pm25:"PM2.5", pm10:"PM10", no2:"NO₂", o3:"O₃", nh3:"NH₃", co:"CO", db:T("Ruido","Noise")};
+  const FUENTE = {euskadi:T("red oficial vasca","Basque official network"),
+                  openaq:T("estaciones oficiales (OpenAQ)","official stations (OpenAQ)"),
+                  eea:T("estaciones oficiales europeas (EEA)","European official stations (EEA)"),
+                  cams:T("modelo CAMS·Copernicus","CAMS·Copernicus model")};
   const rows = [];
   // RMSE del ajuste de corrección, mediana de los nodos de la zona. Un RMSE
   // mayor que el propio valor medido significa que la corrección no explica
@@ -1213,37 +1504,40 @@ function renderDataQuality(s){
                          : (k==="pm10") ? (z.caqi && z.caqi.pm10 && z.caqi.pm10.value) : null});
     }
   }
-  if(!rows.length){ host.innerHTML='<div class="empty">Ninguna zona tiene fiabilidad calculada todavía.</div>'; return; }
-  const cLabel = {fiable:"fiable", dudoso:"dudoso", no_fiable:"no fiable"};
+  if(!rows.length){
+    host.innerHTML = `<div class="empty">${T("Ninguna zona tiene fiabilidad calculada todavía.","No zone has a reliability figure yet.")}</div>`; return; }
+  const cLabel = CONF_TXT;
   host.innerHTML = `<div class="dqwrap"><table class="dqtable">
     <thead><tr>
-      <th>Zona</th><th>Métrica</th><th>Referencia</th><th>Etiqueta</th>
-      <th class="num">rho</th><th class="num">sesgo</th><th class="num">n</th>
+      <th>${T("Zona","Zone")}</th><th>${T("Métrica","Metric")}</th><th>${T("Referencia","Reference")}</th><th>${T("Etiqueta","Label")}</th>
+      <th class="num">rho</th><th class="num">${T("sesgo","bias")}</th><th class="num">n</th>
       <th class="num">factor</th>
-      <th class="num" title="Error del ajuste (RMSE) del modelo de corrección, en µg/m³. Si supera al valor medido, la corrección no explica nada.">RMSE</th>
-      <th class="num">nodos</th>
+      <th class="num" title="${T("Error del ajuste (RMSE) del modelo de corrección, en µg/m³. Si supera al valor medido, la corrección no explica nada.",
+        "Fit error (RMSE) of the correction model, in µg/m³. If it exceeds the measured value, the correction explains nothing.")}">RMSE</th>
+      <th class="num">${T("nodos","nodes")}</th>
     </tr></thead><tbody>
     ${rows.map(r=>{
       const useless = (r.rmseFactor!=null && r.measured!=null && r.measured>0 && r.rmseFactor > r.measured);
       const rv = r.rmseFactor!=null ? Math.round(r.rmseFactor*100)/100 : null;
       const rt = rv!=null ? `${rv}${useless?" ⚠":""}` : "—";
       const rtitle = useless
-        ? `El error del ajuste (${rv} µg/m³) supera al valor medido (${r.measured} µg/m³): a este nivel de concentración la corrección no aporta información.`
-        : (r.rmseFactor!=null?`RMSE del modelo de corrección: ${rv} µg/m³`:"");
+        ? T(`El error del ajuste (${rv} µg/m³) supera al valor medido (${r.measured} µg/m³): a este nivel de concentración la corrección no aporta información.`,
+            `The fit error (${rv} µg/m³) exceeds the measured value (${r.measured} µg/m³): at this concentration the correction adds no information.`)
+        : (r.rmseFactor!=null?`${T("RMSE del modelo de corrección","RMSE of the correction model")}: ${rv} µg/m³`:"");
       return `<tr>
       <td class="mono">${r.z}</td>
       <td>${M[r.k]||r.k.toUpperCase()}</td>
-      <td>${FUENTE[r.ref]||r.ref||"—"}${r.refSt?` <span class="nv" title="${r.refSt}">· ${r.refSt.split(",").length} est.</span>`:""}</td>
+      <td>${FUENTE[r.ref]||r.ref||"—"}${r.refSt?` <span class="nv" title="${r.refSt}">· ${r.refSt.split(",").length} ${T("est.","stn.")}</span>`:""}</td>
       <td><span class="conf ${r.c}"></span> ${cLabel[r.c]||r.c}</td>
       <td class="num">${fmtRho(r.rho)}</td>
-      <td class="num ${biasClass(r.bias)}" title="${r.biasDe==="comparación" ? "Sesgo de la comparación con la referencia" : r.biasDe==="factor" ? "Sesgo deducido del factor de corrección: 1/factor − 1" : ""}">${fmtBias(r.bias)}</td>
+      <td class="num ${biasClass(r.bias)}" title="${r.biasDe==="comparación" ? T("Sesgo de la comparación con la referencia","Bias from the comparison with the reference") : r.biasDe==="factor" ? T("Sesgo deducido del factor de corrección: 1/factor − 1","Bias derived from the correction factor: 1/factor − 1") : ""}">${fmtBias(r.bias)}</td>
       <td class="num">${fmtN(r.n)}</td>
       <td class="num">${r.factor!=null?fmtFactor(r.factor):"—"}</td>
       <td class="num ${useless?"bv":"nv"}" title="${rtitle}">${rt}</td>
       <td class="num">${r.nSens}</td>
     </tr>`;}).join("")}
     </tbody></table></div>
-    <p class="tablegend">
+    ${T(`<p class="tablegend">
       <b>rho</b> (Spearman), <b>sesgo</b> y <b>n</b> (horas emparejadas) son
       los de la comparación con la referencia de la zona, la misma que da la
       etiqueta. Si el backend no publica el sesgo, se deduce del factor de
@@ -1267,7 +1561,31 @@ function renderDataQuality(s){
       <b>Sobre la resolución.</b> El SPS30 tiene resolución de masa de
       <b>1 µg/m³</b>. Publicar PM con dos decimales (0,05 µg/m³) muestra una
       precisión que el sensor no tiene.
-    </p>`;
+    </p>`, `<p class="tablegend">
+      <b>rho</b> (Spearman), <b>bias</b> and <b>n</b> (paired hours) come from
+      the comparison with the zone's reference, the same one that sets the
+      label. If the backend does not publish the bias, it is derived from the
+      correction factor: <span class="mono">bias = 1/factor − 1</span> (a factor
+      of 18.35 means −95 %: the node reads 18 times too low). Whatever is
+      missing shows «—»: bias and n are stored since 1.10.3 and appear after the
+      next cycle.
+    </p>
+    <p class="tablegend">
+      <b>About PM10.</b> Nodes with a Sensirion SPS30 <em>derive</em> PM4 and
+      PM10 from the size distribution of the particles they measure; they do
+      not measure them. Their specified accuracy is <b>±25 µg/m³</b> in the
+      0–100 range, against ±[5 µg/m³ + 5 %] for PM1 and PM2.5: <b>five times
+      worse</b>. At urban background levels (2–8 µg/m³) the error bar is larger
+      than the value itself, so the PM10 column of those nodes cannot tell
+      anything apart below ~25 µg/m³. The <b>RMSE</b> in the table is the
+      direct check: when it exceeds the measured value, the correction
+      explains nothing.
+    </p>
+    <p class="tablegend">
+      <b>About resolution.</b> The SPS30 has a mass resolution of
+      <b>1 µg/m³</b>. Publishing PM with two decimals (0.05 µg/m³) shows a
+      precision the sensor does not have.
+    </p>`)}`;
 }
 
 // ── EXPORTACIÓN ─────────────────────────────────────────────────────────────
@@ -1295,18 +1613,20 @@ function zoneHistoryToCsv(zone){
   // ref_pm25: media horaria oficial de PM2.5 (µg/m³); ref_source: proveedor
   // (euskadi, openaq o eea); ref_n: cuántos proveedores tenían dato esa hora.
   // Vacías en las horas sin referencia.
+  // cams_pm25: PM2.5 del modelo CAMS (µg/m³) en el punto de la zona; es una
+  // estimación, no una medida, y no se mezcla con ref_pm25.
   const cols = ["t","geo3","aqi","pm25","noise_db","status",
-                "ref_pm25","ref_source","ref_n"];
+                "ref_pm25","ref_source","ref_n","cams_pm25"];
   const head = cols.join(",");
   const body = pts.map(p=>cols.map(c=>csvEscape(p[c])).join(",")).join("\n");
   return head + "\n" + body + "\n";
 }
 document.getElementById("dlCsv").addEventListener("click", ()=>{
-  const name = `canairio_${ACTIVE||"zonas"}_${new Date().toISOString().slice(0,10)}.csv`;
+  const name = `canairio_${ACTIVE||T("zonas","zones")}_${new Date().toISOString().slice(0,10)}.csv`;
   downloadBlob(name, zoneHistoryToCsv(ACTIVE));
 });
 document.getElementById("dlSensors").addEventListener("click", ()=>{
-  downloadBlob(`canairio_sensores_${new Date().toISOString().slice(0,10)}.csv`, sensorsToCsv());
+  downloadBlob(`canairio_${T("sensores","sensors")}_${new Date().toISOString().slice(0,10)}.csv`, sensorsToCsv());
 });
 document.getElementById("dlJson").addEventListener("click", ()=>{
   downloadBlob("sensors.json", JSON.stringify({generated_at:new Date().toISOString(),
@@ -1321,23 +1641,29 @@ document.getElementById("dlJson").addEventListener("click", ()=>{
 // viento DE ese rumbo, apilado por tramos: del ICA para PM, Beaufort para el
 // viento. La calma va en el círculo central.
 const ROSA16_JS = ["N","NNE","NE","ENE","E","ESE","SE","SSE",
-                   "S","SSO","SO","OSO","O","ONO","NO","NNO"];
+                   "S","SSO","SO","OSO","O","ONO","NO","NNO"].map(r=>EN ? r.replace(/O/g,"W") : r);
 // Colores oficiales del ICA (MITECO)
 const ICA_COL = ["rgb(56,162,206)","rgb(50,161,94)","rgb(241,229,73)",
                  "rgb(200,52,65)","rgb(110,22,29)","rgb(162,91,164)"];
-const ICA_TXT = ["Buena","Razonablemente buena","Regular","Desfavorable",
-                 "Muy desfavorable","Extremadamente desfavorable"];
+// En inglés, los nombres del Índice Europeo de Calidad del Aire de la EEA,
+// del que el ICA español es la traducción
+const ICA_TXT = EN ? ["Good","Fair","Moderate","Poor","Very poor","Extremely poor"]
+  : ["Buena","Razonablemente buena","Regular","Desfavorable",
+     "Muy desfavorable","Extremadamente desfavorable"];
 // Beaufort: secuencial en azules, de ventolina a fresco o más
 const BFT_COL = ["#c6dbef","#9ecae1","#6baed6","#4292c6","#2171b5","#08306b"];
-const BFT_TXT = {ventolina:"Ventolina", flojito:"Flojito", flojo:"Flojo",
-                 bonancible:"Bonancible", fresquito:"Fresquito", fresco_o_mas:"Fresco o más"};
-const ROSA_MET = {pm25:"PM2.5", pm10:"PM10", viento:"Viento"};
+const BFT_TXT = EN
+  ? {ventolina:"Light air", flojito:"Light breeze", flojo:"Gentle breeze",
+     bonancible:"Moderate breeze", fresquito:"Fresh breeze", fresco_o_mas:"Strong breeze or more"}
+  : {ventolina:"Ventolina", flojito:"Flojito", flojo:"Flojo",
+     bonancible:"Bonancible", fresquito:"Fresquito", fresco_o_mas:"Fresco o más"};
+const ROSA_MET = {pm25:"PM2.5", pm10:"PM10", viento:T("Viento","Wind")};
 const ROSA_SEL = {};                         // por zona: {met, win, open}
 const ROSA_MAPA = {met:"pm25", win:"7d"};    // rosa que se pinta en el mapa
 
-const fmtP = v => (Math.round(v*10)/10).toLocaleString("es-ES");
-const fmtN1 = v => Number(v).toLocaleString("es-ES");
-const winTxt = k => k.replace(/^(\d+)d$/, "$1 días").replace(/^(\d+)h$/, "$1 h");
+const fmtP = v => (Math.round(v*10)/10).toLocaleString(LOC);
+const fmtN1 = v => Number(v).toLocaleString(LOC);
+const winTxt = k => k.replace(/^(\d+)d$/, T("$1 días","$1 days")).replace(/^(\d+)h$/, "$1 h");
 const winOrden = k => parseInt(k,10) * (k.endsWith("d") ? 24 : 1);
 
 function rosaNombres(ro, met){
@@ -1357,7 +1683,7 @@ function rosaLeyenda(ro, met){
   const nom = rosaNombres(ro, met), rng = rosaRangos(ro, met);
   return `<div class="rosa-ley">` + nom.map((n,i)=>
       `<span title="${rng[i]||""}"><i style="background:${cols[i]}"></i>${n}</span>`).join("")
-    + `<span title="viento por debajo de ${fmtN1(ro.calma_ms??0.5)} m/s"><i class="calma"></i>calma</span></div>`;
+    + `<span title="${T("viento por debajo de","wind below")} ${fmtN1(ro.calma_ms??0.5)} m/s"><i class="calma"></i>${T("calma","calm")}</span></div>`;
 }
 
 // Escala radial "redonda": como mucho 4 anillos
@@ -1414,7 +1740,7 @@ function rosaSVG(ro, r, met, o){
       const r1 = rad(cum), r2 = rad(cum + v);
       cum += v;
       g += `<path d="${_cuña(cx,cy,r1,r2,a-half,a+half)}" fill="${cols[c]}" stroke="#fff" stroke-width="${mini?.3:.7}">`
-         + `<title>${ROSA16_JS[s]} · ${fmtP(tot[s])} % de las horas\n${nom[c]}: ${fmtP(v)} %</title></path>`;
+         + `<title>${ROSA16_JS[s]} · ${fmtP(tot[s])} % ${T("de las horas","of the hours")}\n${nom[c]}: ${fmtP(v)} %</title></path>`;
     });
   });
   // calma: en PM, con su reparto por categoría en el tooltip
@@ -1422,9 +1748,9 @@ function rosaSVG(ro, r, met, o){
   if(met!=="viento" && r.calma_pct_por_tramo)
     desg = r.calma_pct_por_tramo.map((v,i)=> v>0 ? `\n${nom[i]}: ${fmtP(v)} %` : "").join("");
   g += `<circle class="calma" cx="${cx}" cy="${cy}" r="${r0.toFixed(2)}" fill="#fff" stroke="#9fb0b8" stroke-width=".8">`
-     + `<title>Calma (viento por debajo de ${fmtN1(ro.calma_ms??0.5)} m/s): ${fmtP(r.calma_pct)} % de las horas${desg}</title></circle>`;
+     + `<title>${T("Calma (viento por debajo de","Calm (wind below")} ${fmtN1(ro.calma_ms??0.5)} m/s): ${fmtP(r.calma_pct)} % ${T("de las horas","of the hours")}${desg}</title></circle>`;
   if(rotulos){
-    g += `<text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="9" fill="#5a6b73" pointer-events="none">calma</text>`
+    g += `<text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="9" fill="#5a6b73" pointer-events="none">${T("calma","calm")}</text>`
        + `<text x="${cx}" y="${cy+9}" text-anchor="middle" font-size="10" font-weight="700" fill="#16242b" pointer-events="none">${fmtP(r.calma_pct)} %</text>`;
     // los porcentajes de los anillos, en el hueco entre los dos rumbos
     // vecinos con menos horas, para que no los tape ningún pétalo
@@ -1439,7 +1765,7 @@ function rosaSVG(ro, r, met, o){
       const [x,y] = _pol(cx,cy,rad(k*esc.paso),aLbl);
       g += `<text x="${x.toFixed(1)}" y="${(y+3).toFixed(1)}" text-anchor="${anc}" font-size="8.5" fill="#5a6b73" ${halo} pointer-events="none">${fmtN1(k*esc.paso)} %</text>`;
     }
-    [["N",0],["E",90],["S",180],["O",270]].forEach(([t,a])=>{
+    [["N",0],["E",90],["S",180],[T("O","W"),270]].forEach(([t,a])=>{
       const [x,y] = _pol(cx,cy,R+11,a);
       g += `<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#16242b" pointer-events="none">${t}</text>`;
     });
@@ -1448,7 +1774,8 @@ function rosaSVG(ro, r, met, o){
     const [x,y] = _pol(cx,cy,R-7,0);
     g += `<text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#16242b" ${halo} pointer-events="none">N</text>`;
   }
-  const alt = `Rosa de ${met==="viento"?"vientos":"contaminación "+ROSA_MET[met]}: % de horas por rumbo; calma ${fmtP(r.calma_pct)} %`;
+  const alt = T(`Rosa de ${met==="viento"?"vientos":"contaminación "+ROSA_MET[met]}: % de horas por rumbo; calma ${fmtP(r.calma_pct)} %`,
+                `${met==="viento"?"Wind rose":ROSA_MET[met]+" pollution rose"}: % of hours by direction; calm ${fmtP(r.calma_pct)} %`);
   return `<svg class="rosa" viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" role="img" aria-label="${alt}">${g}</svg>`;
 }
 
@@ -1457,23 +1784,28 @@ function rosaResumen(r, met){
   const tot = r.pct.map(f=>f.reduce((a,b)=>a+b,0));
   let iMax = 0; tot.forEach((t,i)=>{ if(t > tot[iMax]) iMax = i; });
   if(met==="viento")
-    return `Viento más frecuente del <b>${ROSA16_JS[iMax]}</b> (${fmtP(tot[iMax])} % de las horas) · calma ${fmtP(r.calma_pct)} % · ${r.horas} h`;
+    return T(`Viento más frecuente del <b>${ROSA16_JS[iMax]}</b> (${fmtP(tot[iMax])} % de las horas) · calma ${fmtP(r.calma_pct)} % · ${r.horas} h`,
+             `Most frequent wind from the <b>${ROSA16_JS[iMax]}</b> (${fmtP(tot[iMax])} % of the hours) · calm ${fmtP(r.calma_pct)} % · ${r.horas} h`);
   const malo = r.pct.map(f=>f.slice(2).reduce((a,b)=>a+b,0));
   const maloCalma = (r.calma_pct_por_tramo||[]).slice(2).reduce((a,b)=>a+b,0);
   const totMalo = malo.reduce((a,b)=>a+b,0) + maloCalma;
   let s;
   if(totMalo < 0.05){
-    s = `Todas las horas en «buena» o «razonablemente buena»`;
+    s = T(`Todas las horas en «buena» o «razonablemente buena»`, `All hours «good» or «fair»`);
   } else {
     let j = 0; malo.forEach((t,i)=>{ if(t > malo[j]) j = i; });
-    s = `Horas en «regular» o peor: <b>${fmtP(totMalo)} %</b>`;
+    s = T(`Horas en «regular» o peor: <b>${fmtP(totMalo)} %</b>`,
+          `Hours «moderate» or worse: <b>${fmtP(totMalo)} %</b>`);
     s += malo[j] >= maloCalma
-      ? `; el rumbo que más aporta: <b>${ROSA16_JS[j]}</b> (${fmtP(malo[j])} %)`
-      : `; lo que más aporta: <b>la calma</b> (${fmtP(maloCalma)} %)`;
+      ? T(`; el rumbo que más aporta: <b>${ROSA16_JS[j]}</b> (${fmtP(malo[j])} %)`,
+          `; the direction that contributes most: <b>${ROSA16_JS[j]}</b> (${fmtP(malo[j])} %)`)
+      : T(`; lo que más aporta: <b>la calma</b> (${fmtP(maloCalma)} %)`,
+          `; what contributes most: <b>calm</b> (${fmtP(maloCalma)} %)`);
   }
-  s += ` · ${r.horas} h con dato`;
+  s += T(` · ${r.horas} h con dato`, ` · ${r.horas} h with data`);
   if(r.horas_fuera_de_escala)
-    s += ` · ${r.horas_fuera_de_escala} h por encima de la escala del ICA, no se pintan`;
+    s += T(` · ${r.horas_fuera_de_escala} h por encima de la escala del ICA, no se pintan`,
+           ` · ${r.horas_fuera_de_escala} h above the index scale, not drawn`);
   return s;
 }
 
@@ -1489,8 +1821,11 @@ const AER_ORDEN = ["sna","organic","sea_salt","dust","black_carbon"];
 // Por debajo de esto el polvo desértico de CAMS no se cuenta como presente
 // (µg/m³); por encima se da el valor.
 const POLVO_APRECIABLE = 1;
-const AER_NOMBRE = {sna:"sulfato-nitrato-amonio (SNA)", organic:"orgánico",
-                    sea_salt:"sal marina", dust:"polvo", black_carbon:"carbono negro"};
+const AER_NOMBRE = EN
+  ? {sna:"sulphate-nitrate-ammonium (SNA)", organic:"organic",
+     sea_salt:"sea salt", dust:"dust", black_carbon:"black carbon"}
+  : {sna:"sulfato-nitrato-amonio (SNA)", organic:"orgánico",
+     sea_salt:"sal marina", dust:"polvo", black_carbon:"carbono negro"};
 const AER_COL = {sna:"#257de0", organic:"#f47230", sea_salt:"#00b894",
                  dust:"#f2a600", black_carbon:"#ee7fac"};
 const escHtml = s => String(s).replace(/[&<>"']/g,
@@ -1511,48 +1846,54 @@ function pctEnteros(fr, claves){
 function fechaUTC(iso){
   const d = new Date(iso);
   if(isNaN(d)) return "—";
-  return d.toLocaleString("es-ES", {day:"numeric", month:"short", hour:"2-digit",
+  return d.toLocaleString(LOC, {day:"numeric", month:"short", hour:"2-digit",
                                     minute:"2-digit", timeZone:"UTC"}) + " UTC";
 }
 function edadTxt(iso, ahora){
   const h = (ahora - new Date(iso)) / 3.6e6;
   if(!(h >= 0)) return "";
-  if(h < 1) return "hace menos de 1 h";
-  if(h < 48) return `hace ${Math.round(h)} h`;
-  return `hace ${fmtNum(h/24, 1)} días`;
+  if(h < 1) return T("hace menos de 1 h", "less than 1 h ago");
+  if(h < 48) return T(`hace ${Math.round(h)} h`, `${Math.round(h)} h ago`);
+  return T(`hace ${fmtNum(h/24, 1)} días`, `${fmtNum(h/24, 1)} days ago`);
 }
 function aerosolesBloque(z, ahora){
   const a = z && z.aerosoles;
   if(!a) return "";                         // JSON anterior a la 1.10.0
   ahora = ahora || Date.now();
   const g = a.geos_cf_aod || {}, d = a.cams_dust_surface || {};
-  const tit = `<b>Aerosoles en la columna</b> · NASA GEOS-CF, AOD a 550 nm`;
+  const tit = T(`<b>Aerosoles en la columna</b> · NASA GEOS-CF, AOD a 550 nm`,
+                `<b>Aerosols in the column</b> · NASA GEOS-CF, AOD at 550 nm`);
   let geo;
   if(g.status === "unavailable" || !g.valid_until){
-    geo = `${tit}: sin datos${g.reason ? ` (${escHtml(g.reason)})` : ""}.`;
+    geo = `${tit}: ${T("sin datos","no data")}${g.reason ? ` (${escHtml(tx(g,"reason"))})` : ""}.`;
   }else{
     const fl = g.flags || [];
     const bajo = fl.includes("low_signal"), parcial = fl.includes("partial"),
           viejo = fl.includes("stale");
-    geo = `${tit}: total ${fmtNum(g.aod_total, 2)}. Periodo de ${g.window_hours || 24} h`
-        + ` hasta ${fechaUTC(g.valid_until)} (${edadTxt(g.valid_until, ahora)}).`;
+    geo = `${tit}: total ${fmtNum(g.aod_total, 2)}. ` + T(`Periodo de ${g.window_hours || 24} h`
+        + ` hasta ${fechaUTC(g.valid_until)} (${edadTxt(g.valid_until, ahora)}).`,
+        `Period of ${g.window_hours || 24} h`
+        + ` up to ${fechaUTC(g.valid_until)} (${edadTxt(g.valid_until, ahora)}).`);
     const fr = g.fractions;
     if(fr){
       const partes = AER_ORDEN.filter(k => fr[k] != null);
       const pc = pctEnteros(fr, partes);
       const txt = partes.map(k => `${AER_NOMBRE[k]} ${pc[k]} %`).join(", ");
-      geo += `<div class="aer-bar${bajo ? " tenue" : ""}" role="img" aria-label="Reparto del AOD: ${txt}">`
+      geo += `<div class="aer-bar${bajo ? " tenue" : ""}" role="img" aria-label="${T("Reparto del AOD","AOD split")}: ${txt}">`
           + partes.filter(k => fr[k] > 0).map(k =>
-              `<span style="flex:${(fr[k]*100).toFixed(1)} 1 0;background:${AER_COL[k]}" title="${AER_NOMBRE[k]}: ${pc[k]} % del AOD`
+              `<span style="flex:${(fr[k]*100).toFixed(1)} 1 0;background:${AER_COL[k]}" title="${AER_NOMBRE[k]}: ${pc[k]} % ${T("del AOD","of the AOD")}`
               + ((g.aod || {})[k] != null ? ` (${fmtNum(g.aod[k], 3)})` : "") + `"></span>`).join("")
           + `</div><div class="${bajo ? "tenue" : ""}">`
           + partes.map(k => `<span class="aer-it"><i style="background:${AER_COL[k]}"></i>${AER_NOMBRE[k]} ${pc[k]} %</span>`).join(" · ")
           + `</div>`;
     }
     const avisos = [];
-    if(bajo) avisos.push(`AOD baja (${fmtNum(g.aod_total, 2)}, umbral ${fmtNum(g.signal_threshold ?? 0.1, 1)}): reparto poco concluyente`);
-    if(parcial) avisos.push(`solo ${g.common_hours} de ${g.window_hours} h con los cinco componentes`);
-    if(viejo) avisos.push(`no se pudo actualizar` + (g.checked_at ? ` (último intento ${fechaUTC(g.checked_at)})` : ""));
+    if(bajo) avisos.push(T(`AOD baja (${fmtNum(g.aod_total, 2)}, umbral ${fmtNum(g.signal_threshold ?? 0.1, 1)}): reparto poco concluyente`,
+                           `low AOD (${fmtNum(g.aod_total, 2)}, threshold ${fmtNum(g.signal_threshold ?? 0.1, 1)}): split inconclusive`));
+    if(parcial) avisos.push(T(`solo ${g.common_hours} de ${g.window_hours} h con los cinco componentes`,
+                              `only ${g.common_hours} of ${g.window_hours} h with all five components`));
+    if(viejo) avisos.push(T(`no se pudo actualizar`, `could not be updated`)
+      + (g.checked_at ? T(` (último intento ${fechaUTC(g.checked_at)})`, ` (last attempt ${fechaUTC(g.checked_at)})`) : ""));
     if(avisos.length) geo += `<div class="aer-aviso">⚠ ${avisos.join(" · ")}</div>`;
   }
   let polvo = "";
@@ -1561,27 +1902,34 @@ function aerosolesBloque(z, ahora){
   // «0,0 µg/m³» a secas, todos los días, se leía como un fallo; por debajo
   // de 1 µg/m³ se dice que no hay polvo apreciable y el valor exacto queda
   // en el tooltip. El número solo se escribe cuando hay algo que contar.
-  const tit2 = `<b>Polvo desértico cerca del suelo</b> · CAMS, estimación de modelo`;
+  const tit2 = T(`<b>Polvo desértico cerca del suelo</b> · CAMS, estimación de modelo`,
+                 `<b>Desert dust near the ground</b> · CAMS, model estimate`);
   if((d.status === "ok" || d.status === "stale") && d.value != null && d.valid_at){
     const actual = Math.floor(ahora / 3.6e6) === Math.floor(new Date(d.valid_at).getTime() / 3.6e6);
     const unidad = escHtml(d.unit || "µg/m³");
-    const cuando = (actual ? "hora actual" : "última hora modelada") + `, ${fechaUTC(d.valid_at)}`
+    const cuando = (actual ? T("hora actual","current hour") : T("última hora modelada","latest modelled hour")) + `, ${fechaUTC(d.valid_at)}`
                  + (d.status === "stale" ? `, ${edadTxt(d.valid_at, ahora)}` : "");
     polvo = d.value < POLVO_APRECIABLE
-      ? `${tit2}: <span title="Valor del modelo: ${fmtNum(d.value, 1)} ${unidad}">no apreciable</span>`
-        + ` (menos de ${POLVO_APRECIABLE} ${unidad}; ${cuando}).`
+      ? `${tit2}: <span title="${T("Valor del modelo","Model value")}: ${fmtNum(d.value, 1)} ${unidad}">${T("no apreciable","not noticeable")}</span>`
+        + T(` (menos de ${POLVO_APRECIABLE} ${unidad}; ${cuando}).`, ` (under ${POLVO_APRECIABLE} ${unidad}; ${cuando}).`)
       : `${tit2}: <b>${fmtNum(d.value, 1)} ${unidad}</b> · ${cuando}.`;
   }else if(d.status){
-    polvo = `${tit2}: no disponible${d.reason ? ` (${escHtml(d.reason)})` : ""}.`;
+    polvo = `${tit2}: ${T("no disponible","not available")}${d.reason ? ` (${escHtml(tx(d,"reason"))})` : ""}.`;
   }
   return `<div class="aerosoles">
-      <div class="aer-tit">Contexto de modelo · no son lecturas de los sensores ni cuentan en el índice</div>
+      <div class="aer-tit">${T("Contexto de modelo · no son lecturas de los sensores ni cuentan en el índice",
+        "Model context · not sensor readings and not counted in the index")}</div>
       <div>${geo}</div>${polvo ? `<div class="aer-polvo">${polvo}</div>` : ""}
-      <div class="aer-nota">El AOD mide la luz que frenan los aerosoles en toda la columna de aire:
+      <div class="aer-nota">${T(`El AOD mide la luz que frenan los aerosoles en toda la columna de aire:
         no es lo que se respira a ras de suelo, el reparto es en % del AOD (no de masa) y no señala
         una fuente concreta. El análisis de la NASA llega con retraso, un día entero de golpe.
         El polvo de CAMS es solo polvo mineral del desierto (calima), no el PM2.5 total: fuera de
-        los episodios es prácticamente cero.</div>
+        los episodios es prácticamente cero.`,
+        `AOD measures the light that aerosols block across the whole air column:
+        it is not what is breathed at ground level, the split is in % of the AOD (not of mass) and it
+        does not point to a specific source. NASA's analysis arrives late, a whole day at once.
+        CAMS dust is only mineral desert dust (Saharan-type haze), not total PM2.5: outside
+        episodes it is practically zero.`)}</div>
     </div>`;
 }
 
@@ -1600,19 +1948,22 @@ function rosaBloque(z){
   const boton = (k, val, txt, on)=>
     `<button type="button" data-rosa="${k}" data-v="${val}" class="${on?"active":""}">${txt}</button>`;
   const cap = sel.met==="viento"
-    ? `Cada pétalo es el % de horas con viento de ese rumbo (de dónde viene), apilado por fuerza del viento (escala Beaufort).`
-    : `Cada pétalo es el % de horas con viento de ese rumbo (de dónde viene), coloreado por la categoría del ICA del ${ROSA_MET[sel.met]} que midieron los sensores en esa hora. Valores horarios sin corregir: el ICA oficial usa medias de 24 h, así que esto no es el ICA oficial.`;
-  const hasta = ro.hasta ? ` Hasta ${fmtTime(ro.hasta)}.` : "";
+    ? T(`Cada pétalo es el % de horas con viento de ese rumbo (de dónde viene), apilado por fuerza del viento (escala Beaufort).`,
+        `Each petal is the % of hours with wind from that direction (where it comes from), stacked by wind strength (Beaufort scale).`)
+    : T(`Cada pétalo es el % de horas con viento de ese rumbo (de dónde viene), coloreado por la categoría del ICA del ${ROSA_MET[sel.met]} que midieron los sensores en esa hora. Valores horarios sin corregir: el ICA oficial usa medias de 24 h, así que esto no es el ICA oficial.`,
+        `Each petal is the % of hours with wind from that direction (where it comes from), coloured by the air quality index band of the ${ROSA_MET[sel.met]} the sensors measured in that hour. Uncorrected hourly values: the official index uses 24 h means, so this is not the official index.`);
+  const hasta = ro.hasta ? T(` Hasta ${fmtTime(ro.hasta)}.`, ` Up to ${fmtTime(ro.hasta)}.`) : "";
   const teaser = rosaSVG(ro, r, sel.met, {size:34, mini:true});
   return `<details class="rosas" data-geo="${z.geo3}"${sel.open?" open":""}>
-      <summary>${teaser}<span>Rosas de contaminación y de vientos</span></summary>
+      <summary>${teaser}<span>${T("Rosas de contaminación y de vientos","Pollution and wind roses")}</span></summary>
       <div class="rosas-body">
         <div class="rosas-sel">${mets.map(m=>boton("met", m, ROSA_MET[m], m===sel.met)).join("")}</div>
         <div class="rosas-sel">${wins.map(w=>boton("win", w, winTxt(w), w===sel.win)).join("")}</div>
         ${rosaSVG(ro, r, sel.met, {size:260})}
         ${rosaLeyenda(ro, sel.met)}
         <div class="rosa-res">${rosaResumen(r, sel.met)}</div>
-        <div class="rosa-cap">${cap} Viento del modelo Open-Meteo a 10 m en el punto de los sensores; calma por debajo de ${fmtN1(ro.calma_ms??0.5)} m/s.${hasta}</div>
+        <div class="rosa-cap">${cap} ${T("Viento del modelo Open-Meteo a 10 m en el punto de los sensores; calma por debajo de",
+          "Wind from the Open-Meteo model at 10 m at the sensors' location; calm below")} ${fmtN1(ro.calma_ms??0.5)} m/s.${hasta}</div>
       </div>
     </details>`;
 }
@@ -1671,13 +2022,14 @@ function rosaControlHTML(){
   const ro = ((STATE||{}).zones||[]).map(z=>z.rosas).find(x=>x && x.ventanas);
   if(!ro) return "";               // sin rosas publicadas: control oculto
   const wins = Object.keys(ro.ventanas).sort((a,b)=>winOrden(a)-winOrden(b));
-  let h = `<b>Rosa en el mapa</b>`
-    + `<div class="fila">${b("met","pm25","PM2.5")}${b("met","pm10","PM10")}${b("met","viento","Viento")}`
-    + `<button type="button" data-k="met" data-v="no" title="Ocultar las rosas" class="${ROSA_MAPA.met==="no"?"active":""}">✕</button></div>`;
+  let h = `<b>${T("Rosa en el mapa","Rose on the map")}</b>`
+    + `<div class="fila">${b("met","pm25","PM2.5")}${b("met","pm10","PM10")}${b("met","viento",T("Viento","Wind"))}`
+    + `<button type="button" data-k="met" data-v="no" title="${T("Ocultar las rosas","Hide the roses")}" class="${ROSA_MAPA.met==="no"?"active":""}">✕</button></div>`;
   if(ROSA_MAPA.met !== "no"){
     h += `<div class="fila">${wins.map(w=>b("win",w,w.replace(/^(\d+)d$/,"$1 d"))).join("")}</div>`;
     h += rosaLeyenda(ro, ROSA_MAPA.met);
-    h += `<div class="aviso">% de horas con viento de cada rumbo. La línea punteada lleva al punto donde se toma el viento. Detalle en la tarjeta de la zona.</div>`;
+    h += `<div class="aviso">${T("% de horas con viento de cada rumbo. La línea punteada lleva al punto donde se toma el viento. Detalle en la tarjeta de la zona.",
+      "% of hours with wind from each direction. The dotted line leads to the point where the wind is taken. Details in the zone card.")}</div>`;
   }
   return h;
 }
@@ -1809,7 +2161,7 @@ function renderMap(s){
     (z.sensors||[]).forEach(se=>{
       sensorIndex[se.mac] = {...se, zone_status: z.status,
                              wind_kmh: z.wind_kmh, wind_dir_deg: z.wind_dir_deg,
-                             wind_dir_txt: z.wind_dir_txt,
+                             wind_dir_txt: tx(z,"wind_dir_txt"),
                              weather_now: z.weather_now};
     });
   });
@@ -1830,7 +2182,7 @@ function renderMap(s){
   }
 
   const COL_MAP = {ok:"#2e8b57", warning:"#c98a12", critical:"#c0392b"};
-  const ST_MAP  = {ok:"OK", warning:"ATENCIÓN", critical:"CRÍTICO"};
+  const ST_MAP  = {ok:"OK", warning:T("ATENCIÓN","WARNING"), critical:T("CRÍTICO","CRITICAL")};
   // color por PM2.5 según CAQI si no hay estado del análisis
   function pm25color(v){
     if(v==null) return "#5a6b73";
@@ -1852,7 +2204,7 @@ function renderMap(s){
     const wkm   = info.wind_kmh!=null ? info.wind_kmh+" km/h "+(info.wind_dir_txt||"") : "—";
     const wdir  = info.wind_dir_deg;
     const icon  = (info.weather_now||{}).weather_icon||"";
-    const desc  = (info.weather_now||{}).weather_desc||"";
+    const desc  = tx(info.weather_now||{}, "weather_desc")||"";
     const temp  = (info.weather_now||{}).temperature_c!=null
                   ? info.weather_now.temperature_c+"°C" : "";
 
@@ -1907,7 +2259,7 @@ function renderMap(s){
     const rows = [
       se.pm25!=null  ? `PM2.5 <b>${num(se.pm25)}</b> µg/m³${flag("pm25")}` : null,
       se.pm10!=null  ? `PM10 <b>${num(se.pm10)}</b> µg/m³${flag("pm10")}` : null,
-      se.db!=null&&se.db>0   ? `Ruido <b>${num(se.db)}</b> dB${flag("db")}` : null,
+      se.db!=null&&se.db>0   ? `${T("Ruido","Noise")} <b>${num(se.db)}</b> dB${flag("db")}` : null,
       se.nh3!=null   ? `NH₃ <b>${num(se.nh3)}</b> µg/m³${flag("nh3")}` : null,
       se.no2!=null&&se.no2>0 ? `NO₂ <b>${num(se.no2)}</b> µg/m³${flag("no2")}` : null,
       se.o3!=null&&se.o3>0   ? `O₃ <b>${num(se.o3)}</b> µg/m³${flag("o3")}` : null,
@@ -1919,10 +2271,10 @@ function renderMap(s){
         <div style="font-weight:700;font-size:.95rem;margin:2px 0">${se.name||se.mac}</div>
         <div style="font-size:.78rem;color:#5a6b73">${se.geo3?.toUpperCase()||""}</div>
         ${icon?`<div style="font-size:.82rem;margin-top:3px">${icon} ${desc} ${temp}</div>`:""}
-        <div style="font-size:.82rem;margin-top:6px">${rows||"Sin métricas"}</div>
-        <div style="font-size:.78rem;color:#5a6b73;margin-top:4px">AQI <b>${aqi}</b> · Viento <b>${wkm}</b></div>
+        <div style="font-size:.82rem;margin-top:6px">${rows||T("Sin métricas","No metrics")}</div>
+        <div style="font-size:.78rem;color:#5a6b73;margin-top:4px">AQI <b>${aqi}</b> · ${T("Viento","Wind")} <b>${wkm}</b></div>
         <button class="map-popup-btn" onclick="goToZone('${se.geo3}')">
-          Ver análisis completo de ${(se.geo3||"").toUpperCase()}
+          ${T("Ver análisis completo de","See the full analysis of")} ${(se.geo3||"").toUpperCase()}
         </button>
       </div>`);
 
