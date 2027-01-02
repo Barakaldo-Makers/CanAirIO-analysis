@@ -240,6 +240,8 @@
   .langsel a:hover{color:var(--accent);border-color:var(--line)}
   .langsel a.on{color:#fff;background:var(--accent)}
   .hdr-r{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+  footer .fuentes{flex-basis:100%;margin:6px 0 0;line-height:1.55}
+  footer .fuentes a{color:var(--accent);text-decoration:underline}
   footer{margin-top:50px;border-top:1px solid var(--line);padding-top:16px;
     font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
   a{color:var(--accent)}
@@ -538,6 +540,10 @@
   <footer>
     <span data-i18n="pie">Generado automáticamente desde sensores comunitarios. No es una fuente oficial.</span>
     <span id="meta"></span>
+    <p class="fuentes" data-i18n="fuentes"><b>Fuentes y licencias.</b> Referencia oficial vasca: «Calidad del aire en Euskadi» (<a href="https://opendata.euskadi.eus/contenidos/ds_informes_estudios/calidad_aire_2026/es_def/index.shtml">2026</a> y <a href="https://opendata.euskadi.eus/contenidos/ds_informes_estudios/calidad_aire_2027/es_def/index.shtml">2027</a>), Gobierno Vasco,
+      <a href="https://opendata.euskadi.eus">Open Data Euskadi</a>, licencia <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Aquí se promedian las estaciones cercanas y se comparan con los sensores;
+      el Gobierno Vasco no avala este análisis. Sensores: red ciudadana CanAirIO. Otras fuentes: <a href="https://open-meteo.com/">Open-Meteo</a> (meteorología y modelo
+      CAMS de Copernicus), NASA GEOS-CF, OpenAQ y Agencia Europea de Medio Ambiente.</p>
   </footer>
 </div>
 
@@ -720,6 +726,10 @@ const I18N_EN = {
       high) &nbsp;·&nbsp;
       <b>n</b> · comparable hours; below 12 pairs the metric is discarded.
       <em>Values the backend does not publish are shown as «—», not as zero.</em>`,
+  fuentes: `<b>Sources and licences.</b> Basque official reference: «Calidad del aire en Euskadi» (<a href="https://opendata.euskadi.eus/contenidos/ds_informes_estudios/calidad_aire_2026/es_def/index.shtml">2026</a> and <a href="https://opendata.euskadi.eus/contenidos/ds_informes_estudios/calidad_aire_2027/es_def/index.shtml">2027</a>), Basque Government,
+      <a href="https://opendata.euskadi.eus">Open Data Euskadi</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Here the nearby stations are averaged and compared with the sensors;
+      the Basque Government does not endorse this analysis. Sensors: CanAirIO citizen network. Other sources: <a href="https://open-meteo.com/">Open-Meteo</a> (weather and the
+      Copernicus CAMS model), NASA GEOS-CF, OpenAQ and the European Environment Agency.`,
   pie: "Generated automatically from community sensors. Not an official source.",
 };
 // Euskarazko testu finkoak (1.12.0)
@@ -858,6 +868,10 @@ const I18N_EU = {
       <b>n</b> · ordu alderagarriak; 12 bikote baino gutxiagorekin metrika
       baztertu egiten da.
       <em>Backendak argitaratzen ez dituen balioak «—» gisa agertzen dira, ez zero gisa.</em>`,
+  fuentes: `<b>Iturriak eta lizentziak.</b> Euskadiko erreferentzia ofiziala: «Calidad del aire en Euskadi» (<a href="https://opendata.euskadi.eus/contenidos/ds_informes_estudios/calidad_aire_2026/es_def/index.shtml">2026</a> eta <a href="https://opendata.euskadi.eus/contenidos/ds_informes_estudios/calidad_aire_2027/es_def/index.shtml">2027</a>), Eusko Jaurlaritza,
+      <a href="https://opendata.euskadi.eus">Open Data Euskadi</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> lizentzia. Hemen inguruko estazioen batez bestekoa kalkulatu eta sentsoreekin alderatzen da;
+      Eusko Jaurlaritzak ez du analisi hau bermatzen. Sentsoreak: CanAirIO herritarren sarea. Beste iturri batzuk: <a href="https://open-meteo.com/">Open-Meteo</a> (meteorologia eta
+      Copernicusen CAMS eredua), NASA GEOS-CF, OpenAQ eta Europako Ingurumen Agentzia.`,
   pie: "Komunitateko sentsoreetatik automatikoki sortua. Ez da iturri ofiziala.",
 };
 (function aplicaIdioma(){
